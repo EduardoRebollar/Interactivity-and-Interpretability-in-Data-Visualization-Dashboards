@@ -15,8 +15,9 @@
 (function () {
   "use strict";
 
-  // The elements zz-overrides.css takes the pointer from while the chart redraws.
-  var HELD = ".ui-controls, .ui-key, .ui-hint-row button, #chart";
+  // The elements zz-overrides.css takes the pointer from while the chart redraws. The last but
+  // one is the researcher's /preview's choice of item, on no participant's page.
+  var HELD = ".ui-controls, .ui-key, .ui-hint-row button, .preview-choices, #chart";
 
   // Keys that only move focus, or do nothing by themselves.
   var FREE = { Tab: true, Shift: true, Control: true, Alt: true, Meta: true, CapsLock: true };

@@ -3822,7 +3822,7 @@ def test_keys_elsewhere_on_the_page_are_untouched():
     """The answer, the justification and Submit are not held: only what redraws the chart."""
     (case,) = _guard([{"chart": "loading", "key": " ", "type": "keydown", "inside": False}])
     assert not case["prevented"] and not case["stopped"]
-    assert case["asked"] == ".ui-controls, .ui-key, .ui-hint-row button, #chart"
+    assert case["asked"] == ".ui-controls, .ui-key, .ui-hint-row button, .preview-choices, #chart"
 
 
 def test_the_guard_listens_before_the_controls_do():
@@ -3933,6 +3933,46 @@ def test_no_callback_is_dead_on_the_preview():
             if missing:
                 problems.append(f"{preview}: {key} is missing {sorted(missing)}")
     assert not problems, "\n".join(problems)
+
+
+def _walk(node):
+    yield node
+    children = getattr(node, "children", None)
+    for child in children if isinstance(children, (list, tuple)) else [children]:
+        if child is not None and not isinstance(child, str):
+            yield from _walk(child)
+
+
+def test_the_preview_is_framed_for_showing_the_charts():
+    """The choices sit in the header where a participant's stepper is, and the page carries
+    `.app--preview`, which hides the position and the answer panel (zz-overrides.css)."""
+    for preview in _previews():
+        page = app.render_preview(preview)
+        assert "app--preview" in page.className.split()
+        header = next(n for n in _walk(page) if isinstance(n, html.Header))
+        assert {"preview-form", "preview-item", "preview-condition"} <= _ids(header)
+        assert not any(isinstance(n, html.Ol) for n in _walk(page)), "a stepper on the preview"
+        # Hidden, not removed: the submit callbacks name these, and a State naming a missing
+        # component kills a callback (test_no_callback_is_dead_on_the_preview checks the rest).
+        assert {"submit-button", "answer-input", "justification-input"} <= _ids(page)
+
+
+def test_the_preview_hides_its_panel_and_position_by_its_own_class_only():
+    css = (config.PROJECT_ROOT / "src" / "assets" / "zz-overrides.css").read_text(encoding="utf-8")
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    hiding = {
+        " ".join(selector.split())
+        for selectors in re.findall(r"([^{}]*)\{\s*display:\s*none;\s*\}", css)
+        for selector in selectors.split(",")
+        if re.search(r"\.(position|ui-panel)\b", selector)
+    }
+    assert hiding == {".app--preview .position", ".app--preview .ui-panel"}
+    # And no participant screen carries the class that switches them off.
+    state = _state(Stage.TASK)
+    assert not any(
+        "app--preview" in (getattr(n, "className", None) or "").split()
+        for n in _walk(app.render(state))
+    )
 
 
 def test_choosing_on_the_preview_bar_shows_that_item():

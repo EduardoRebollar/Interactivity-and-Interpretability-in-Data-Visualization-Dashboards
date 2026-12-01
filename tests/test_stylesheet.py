@@ -79,7 +79,7 @@ def _screens():
                             f"{stage.value}/{condition}/{index}/{form}{position}",
                             app.render(state),
                         )
-    # And the researcher's /preview, whose bar is drawn from the same classes.
+    # And the researcher's /preview, whose header carries its choices.
     for form in ("A", "B"):
         for interactive in (False, True):
             preview = {"form": form, "item": "T5", "interactive": interactive}
@@ -235,14 +235,16 @@ def test_no_control_takes_a_click_while_the_chart_is_redrawn():
     before the last one (visual-spec.md section 7). While Dash marks the chart loading, nothing
     that redraws it takes a pointer: the controls,
     the key's buttons (which set their own `pointer-events`), Reset view and the chart, whose drag
-    layers Plotly styles inline."""
+    layers Plotly styles inline. On the researcher's /preview, its choice of item too: a new
+    item's chart takes the same id, so a reply still out would be drawn on it."""
     # Read whole: `_rules` splits a selector list at its commas, and this one is an `:is()` list.
     guard = re.findall(
         r'([^{}]*#chart\[data-dash-is-loading="true"\][^{}]*)\{([^{}]*)\}', _css(OVERRIDES)
     )
     assert len(guard) == 1
     selector, body = guard[0]
-    for target in (".ui-controls", ".ui-key", ".ui-hint-row button", "#chart *"):
+    targets = (".ui-controls", ".ui-key", ".ui-hint-row button", ".preview-choices", "#chart *")
+    for target in targets:
         assert target in selector, target
     assert body.strip().rstrip(";") == "pointer-events: none !important"
 

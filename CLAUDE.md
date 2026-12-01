@@ -1176,6 +1176,16 @@ context cheap and the reports as long as they need to be.
     - the exemplar quotes in 6.8;
     - the TODOs in Ethics (the recordings, what the AI saw of the transcripts, data access);
     - the AI statement's last sentence.
+- 2026-12-01 — **`/preview` framed for showing the charts** (uncommitted at time of writing;
+  Eduardo chose chart and question, sized for his laptop). The choices are in the header where
+  the stepper was. The question and chart card form one centred column. "Question n of 6" and
+  the answer panel are hidden by `.app--preview` CSS, still in the page, so the task screen stays
+  byte-identical to the participant's. The redraw guards (pointer and keyboard) now cover
+  `.preview-choices`, which the old bar got by its `.ui-controls` class.
+  - **No bar above the task any more, and no Submit**, so the 104/112 px subtraction (2026-10-13)
+    no longer applies, and Submit positions cannot be measured on `/preview`.
+  - At 1440 × 900 every card fits but interactive T1 (ends 932). At 1366 × 768 the static ones
+    and interactive practice, T2 and T4 fit; interactive T3, T5, T6 and T1 scroll 22–128 px.
 - **Now: the paper.** Start with the open items in `main.tex`'s box: the supervisor's answers,
   HSRRC's approval of the recordings, the due dates, the qualitative spot-check, and what the paper
   says about data access. Then rewrite the drafts, section by section, against `paper/outline.md`.

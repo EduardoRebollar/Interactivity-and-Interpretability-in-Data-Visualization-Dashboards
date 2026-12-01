@@ -318,9 +318,33 @@
    the browser last had, so a click now would be worked out from the view before the last one.
    Dash marks the chart `data-dash-is-loading` for as long as that reply is out. Plotly sets
    `pointer-events` on its own drag layers inline, hence the chart's descendants and !important.
-   redraw_guard.js holds the keyboard over the same elements. */
-body:has(#chart[data-dash-is-loading="true"]) :is(.ui-controls, .ui-key, .ui-hint-row button, #chart, #chart *) { pointer-events: none !important; }
+   The researcher's /preview adds its choice of item (.preview-choices): a new item's chart takes
+   the same id, so a reply still out would be drawn on it. redraw_guard.js holds the keyboard over
+   the same elements. */
+body:has(#chart[data-dash-is-loading="true"]) :is(.ui-controls, .ui-key, .ui-hint-row button, .preview-choices, #chart, #chart *) { pointer-events: none !important; }
 .ui-keys { position: absolute; inset: 0; pointer-events: none; }
 .ui-key { position: absolute; margin: 0; padding: 0; border: 0; border-radius: 4px; background: transparent; cursor: pointer; pointer-events: auto; }
 .ui-key:hover { outline: 1px solid var(--c-line); outline-offset: 1px; }
 .ui-key.is-on { outline: 2px solid var(--c-ink); outline-offset: 1px; }
+
+/* ---- The researcher's /preview (app.render_preview), framed for showing the charts ------------
+   Local runs only: no participant screen carries .app--preview. The task screen inside it is the
+   participant's own, byte for byte (tests/test_app.py), so these rules only frame it.
+   - The choice of form, item and condition sits in the header band, where a participant's stepper
+     is, as the same white pills on the band as the stepper's current step. It starts just after
+     the title rather than ending at the right edge: a chosen pill is bold, so it widens, and
+     anchored left that moves only what lies to its right, never the pill under the pointer.
+   - The question and the chart column share one centred column, the chart card's own width, so
+     the chart is drawn at its fixed 1050 x 520 as in the study.
+   - The position ("Question 1 of 6") and the answer panel are hidden. Hidden, not removed: the
+     submit callbacks name the panel's components, and a State naming a missing one kills a
+     callback. */
+.app--preview .appbar { justify-content: flex-start; }
+.app--preview .preview-choices { gap: var(--s-5); margin-left: var(--s-5); }
+.preview-label { font-size: var(--fs-12); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--c-muted); }
+.app--preview .appbar .seg { padding: 2px; border-radius: 999px; }
+.app--preview .appbar .seg > .dash-options-list-option { height: 30px; border-radius: 999px; }
+.app--preview .position,
+.app--preview .ui-panel { display: none; }
+.app--preview .page > * { max-width: calc(var(--chart-w) + 2 * var(--card-pad-x)); margin-left: auto; margin-right: auto; }
+.app--preview .ui-card--task { grid-template-columns: minmax(0, 1fr); }

@@ -1605,56 +1605,55 @@ def task_screen(
     )
 
 
-PREVIEW_NOTE = "Preview: nothing is recorded, and Submit saves nothing."
-
-
-def _preview_choice(element_id: str, legend: str, options: list[tuple[str, str]], value: str):
+def _preview_choice(
+    element_id: str, legend: str, options: list[tuple[str, str]], value: str, labelled: bool
+):
+    """One of the preview's three choices. Only Form shows its name: "A | B" alone says nothing,
+    while the items and the conditions name themselves. Each group is named for a screen reader
+    either way, so the visible name is hidden from it rather than read twice."""
+    choice = dcc.RadioItems(
+        id=element_id,
+        options=[{"label": label, "value": key} for key, label in options],
+        value=value,
+        className="seg",
+    )
+    children = [html.Span(legend, className="preview-label", **{"aria-hidden": "true"}), choice]
     return html.Div(
-        [
-            html.Span(legend, className="ui-legend"),
-            dcc.RadioItems(
-                id=element_id,
-                options=[{"label": label, "value": key} for key, label in options],
-                value=value,
-                className="seg ui-seg",
-            ),
-        ],
-        className="ui-group ui-group--fit",
+        children if labelled else [choice],
+        className="tb-inline",
         role="group",
         **{"aria-label": legend},
     )
 
 
 def preview_screen(form: str, item: str, condition: str, body) -> html.Div:
-    """The researcher's preview at /preview (app.render_preview): a bar to choose a form, an item
-    and a condition, then that item's task screen, `body`, exactly as a participant sees it.
+    """The researcher's preview at /preview (app.render_preview), framed for showing the charts:
+    the header band carries the choice of form, item and condition where the stepper would be,
+    then that item's task screen, `body`, exactly as a participant receives it.
 
-    Not a participant screen: no stage leads here, and nothing on it is logged. The bar is drawn
-    from the controls strip's own classes, so it needs no style of its own.
+    Not a participant screen: no stage leads here, and nothing on it is logged. `.app--preview`
+    (zz-overrides.css) lays the question and chart column in one centred column and hides the
+    position and the answer panel, which stay in the page because the submit callbacks name them.
     """
     items = [(tasks.PRACTICE.task_id, "Practice")] + [
         (task.task_id, f"{task.task_id} {task.chart}") for task in tasks.for_form("A")
     ]
-    bar = html.Div(
+    conditions = [("static", "Static"), ("interactive", "Interactive")]
+    choices = html.Div(
         [
-            html.Div(
-                [
-                    _preview_choice("preview-form", "Form", [("A", "A"), ("B", "B")], form),
-                    _preview_choice("preview-item", "Item", items, item),
-                    _preview_choice(
-                        "preview-condition",
-                        "Condition",
-                        [("static", "Static"), ("interactive", "Interactive")],
-                        condition,
-                    ),
-                ],
-                className="ui-controls",
-            ),
-            html.P(PREVIEW_NOTE, className="tb-hint"),
+            _preview_choice("preview-form", "Form", [("A", "A"), ("B", "B")], form, True),
+            _preview_choice("preview-item", "Item", items, item, False),
+            _preview_choice("preview-condition", "Condition", conditions, condition, False),
         ],
-        className="page",
+        className="appbar-right preview-choices",
     )
-    return html.Div([bar, html.Div(body, id="preview-task")])
+    return html.Div(
+        [
+            html.Header([html.P(TITLE, className="appbar-title"), choices], className="appbar"),
+            html.Div(body, id="preview-task"),
+        ],
+        className=f"{BACKGROUNDS['plain']} app--preview",
+    )
 
 
 def _rated(key: str, text: str, points: int, anchors: dict[int, str], help_text: str = ""):

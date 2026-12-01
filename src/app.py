@@ -253,14 +253,13 @@ def _preview_body(preview: dict[str, Any]) -> html.Main:
 
 
 def render_preview(preview: dict[str, Any]) -> html.Div:
-    """The preview page, on the plain ground a task screen has."""
-    screen = layout.preview_screen(
+    """The preview page, on the plain ground a task screen has, with its own header."""
+    return layout.preview_screen(
         preview["form"],
         preview["item"],
         "interactive" if preview["interactive"] else "static",
         _preview_body(preview),
     )
-    return layout.shell(2, "plain", screen)
 
 
 def preview_step(
