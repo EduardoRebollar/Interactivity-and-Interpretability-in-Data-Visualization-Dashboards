@@ -18,7 +18,9 @@ is final.
 - **Significance.** Only the three Holm-family tests can be called significant, and none is.
   `numbers.tex` defines a Holm p (`/holm`) for those three alone.
 - **Writer.** E: Eduardo. C: drafted by Claude, wrapped in `% BEGIN CLAUDE DRAFT` and
-  `% END CLAUDE DRAFT`, for Eduardo to rewrite and disclose.
+  `% END CLAUDE DRAFT`, for Eduardo to rewrite and disclose. On 2026-12-05, at his request, Claude
+  revised every draft toward his own prose (`paper/sources/`): first person, American spelling,
+  "data is". No claim, number or strength changed. The drafts are still C.
 - **Sources.** `docs/study-design.md` (§ numbers below), `docs/grading-rules.md`,
   `docs/visual-spec.md`, `data/study_logs/derived/significance.txt` and `paper/sources/`.
 

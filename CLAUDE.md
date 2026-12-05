@@ -1186,6 +1186,14 @@ context cheap and the reports as long as they need to be.
     no longer applies, and Submit positions cannot be measured on `/preview`.
   - At 1440 × 900 every card fits but interactive T1 (ends 932). At 1366 × 768 the static ones
     and interactive practice, T2 and T4 fit; interactive T3, T5, T6 and T1 scroll 22–128 px.
+- 2026-12-05 — **The paper's drafts restyled toward Eduardo's own prose** (uncommitted at time of
+  writing), matched to his proposal and ethics paper (`paper/sources/`).
+  - What changed: first person in place of "the author/researcher", American spelling, "data
+    is", "users", his transitions and Oxford commas. The Introduction's section roadmap is cut.
+  - Unchanged: every `\stat`, citation, label, `[UNVERIFIED]` marker and claim strength. The
+    drafts are still Claude's, and the AI-use statement says they were revised.
+  - Prose +4.7% (about 9.7 of 10 pages by the outline's 950 words a page), which leaves little
+    room for the exemplar quotes. 45 paper tests pass; the PDF builds clean.
 - **Now: the paper.** Start with the open items in `main.tex`'s box: the supervisor's answers,
   HSRRC's approval of the recordings, the due dates, the qualitative spot-check, and what the paper
   says about data access. Then rewrite the drafts, section by section, against `paper/outline.md`.
