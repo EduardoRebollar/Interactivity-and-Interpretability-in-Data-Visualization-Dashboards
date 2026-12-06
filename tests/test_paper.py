@@ -770,7 +770,7 @@ def test_numbers_tex_is_one_defstat_per_line(numbered):
 
 def test_numbers_carry_nothing_of_the_unreported_equivalence_test(built, numbered):
     """The notebook still prints the TOST as it ran, but the paper does not report it
-    (paper/deviations.md item 13), so no key can cite its interval, p, bound or verdict."""
+    (paper/deviations.md item 11), so no key can cite its interval, p, bound or verdict."""
     text = (built["derived"] / "significance.txt").read_text(encoding="utf-8")
     assert "Accuracy equivalence (TOST" in text, "the notebook's output is unchanged"
     unreported = [
@@ -975,7 +975,7 @@ def test_figure_1_crops_to_the_card_it_measured():
 def test_every_number_the_paper_uses_is_in_numbers_tex():
     """The committed paper: each \\stat{key} in main.tex, outline.md, deviations.md and the
     generated tables is defined in numbers.tex, so nothing can print a number the generator did not
-    write."""
+    write. deviations.md mirrors Table 1, which has no number (2026-12-05), so it may cite none."""
     numbers = PAPER / "numbers.tex"
     if not numbers.exists():
         pytest.skip("paper/numbers.tex not generated yet")
@@ -985,7 +985,7 @@ def test_every_number_the_paper_uses_is_in_numbers_tex():
         if not path.exists():
             continue
         used = set(STAT.findall(path.read_text(encoding="utf-8")))
-        assert used, f"{name} cites no number"
+        assert used or name == "deviations.md", f"{name} cites no number"
         assert not used - set(defined), f"{name}: {sorted(used - set(defined))}"
 
 

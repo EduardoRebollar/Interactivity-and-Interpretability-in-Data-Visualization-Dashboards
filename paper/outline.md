@@ -33,7 +33,7 @@ is final.
 | RQ3: platform (Tableau against Dash) | Cut 2026-09-09: one platform, Plotly Dash | No platform claims. |
 | 25+ participants, more diverse than the mini-project | 24, a convenience sample, mostly undergraduates; target `\stat{design/targetn}` | Reports the shortfall; no generalisation beyond the sample. |
 | Order randomized | 2×2 counterbalancing by database sequence; `\stat{design/forms}` parallel forms | Describes it as counterbalanced. |
-| Think-aloud set aside | Not in the protocol (§8), but asked for informally and audio-recorded | A deviation (`paper/deviations.md`). |
+| Think-aloud set aside | Not in the protocol (§8), but asked for informally and audio-recorded | The think-aloud is a deviation (`paper/deviations.md` item 6). |
 | Pilot with 3–5 participants; rubric pilot-tested by another person | One pilot session (2026-10-12), then none (§10) | Says so in Methods. |
 | Rubric crediting accuracy, evidence, comparison and alternative explanations | T1 rubric (a, b, c, contradicts) and two RQ2 codes; `notes_uncertainty` dropped in review | Depth runs 0–2 (a deviation). |
 | Likert ratings of clarity, confidence, ease of use and load | Paas mental effort (RQ3), a1–a9, b1–b4, c1–c3 | a7 beside Paas, never in its place. |
@@ -120,7 +120,7 @@ checked against Crossref and its abstract, and marked `% VERIFY` until E has rea
 | 4.3 Apparatus | 1–4 | The two versions draw the same figure; the only difference is interactivity (an image, or hover and the controls under the chart). Five chart types, one dataset, one palette checked for contrast and colour-blind separation. | visual-spec §1, §4, §7; `\stat{design/charttypes}`, `\stat{design/palette}`, `\stat{design/cvdfloor}` | shows (by construction, tested) | C |
 | 4.4 Tasks | 1–3 | Six items per form, each pairing a chart type with an affordance; two parallel forms; every key survives a reader without hover (the acceptance rule) | §4; `\stat{design/floor/position}`, `\stat{design/floor/colour}`, `\stat{design/floor/dots}` | shows (design) | C |
 | 4.5 Procedure | 1–3 | The session sequence, instructions before both halves, one practice, the full-screen request, the researcher script, and how it differed in practice | §8; `paper/deviations.md` | shows | C |
-| 4.6 Deviations | table | Every deviation from the pre-registration and the protocol, dated, before or after the tests | `paper/deviations.md` | shows | C (table, caption) |
+| 4.6 Deviations | table | The deviations Eduardo chose to report, dated, before or after the tests | `paper/deviations.md` | shows | C (table, caption) |
 
 ## 5. Evaluation metrics
 
@@ -148,7 +148,7 @@ beside it, as pre-registered.
 | 6.2 RQ1 | Interactivity changed accuracy by `\stat{main/accuracy/items/est}` items of `\stat{design/items}` (95% CI `\stat{main/accuracy/items/ci}`; proportion `\stat{main/accuracy/est}`, CI `\stat{main/accuracy/ci}`, Holm p `\stat{main/accuracy/holm}`). | `main/accuracy` | cannot say |
 | | Checks agree: Wilcoxon p `\stat{main/accuracy/wilcoxon}`, permutation p `\stat{main/accuracy/permutation}`. Every item right: static `\stat{main/ceiling/static}`, interactive `\stat{main/ceiling/interactive}` of `\stat{main/ceiling/of}`. | `main/accuracy`, `main/ceiling` | shows |
 | | As pre-registered: `\stat{pre/accuracy/items/est}` items (CI `\stat{pre/accuracy/items/ci}`), Holm p `\stat{pre/accuracy/holm}`. The conclusion does not differ. | `pre/...` | shows |
-| | Not detected, never "accuracy did not change". §7's sentence for RQ3's unsupported case ("the effect on accuracy is unclear") is the one to use. §7's equivalence test ran but is not reported (`deviations.md` item 13); it is future work (§9). | — | — |
+| | Not detected, never "accuracy did not change". §7's sentence for RQ3's unsupported case ("the effect on accuracy is unclear") is the one to use. §7's equivalence test ran but is not reported (`deviations.md` item 11); it is future work (§9). | — | — |
 | 6.3 By item | T5 at ceiling in both conditions (`\stat{main/item/T5/static/pct}`%, `\stat{main/item/T5/interactive/pct}`%); T2 and T4 near it (`\stat{main/item/T2/static/pct}`%, `\stat{main/item/T4/static/pct}`% static); T1 near the floor (`\stat{main/item/T1/static/pct}`%, `\stat{main/item/T1/interactive/pct}`%). Most of the accuracy contrast rides on T3 and T6 (`\stat{main/item/T3/static/pct}`% against `\stat{main/item/T3/interactive/pct}`%; `\stat{main/item/T6/static/pct}`% against `\stat{main/item/T6/interactive/pct}`%). A limitation on what the test could detect, not on its own an explanation of the result. No test per item. | `main/item` | consistent with |
 | 6.4 RQ2 | Depth: `\stat{main/depth/est}` (CI `\stat{main/depth/ci}`, Holm p `\stat{main/depth/holm}`): not detected. Secondaries are estimates: with T1 `\stat{main/depth_with_t1/est}`; `cites_values` `\stat{main/cites_values/est}` (CI `\stat{main/cites_values/ci}`); `compares_series` `\stat{main/compares_series/est}`. As pre-registered, `cites_values`' interval excludes zero; do not highlight it, since it moves with one participant. | `main/depth`, `main/cites_values` | cannot say |
 | 6.5 RQ3 | Paas: `\stat{main/paas/est}` (CI `\stat{main/paas/ci}`, Holm p `\stat{main/paas/holm}`, dz `\stat{main/paas/dz}`): not detected, never "no effect". The design could detect dz `\stat{main/sensitivity/holm}` at Holm's first step. a7, beside it and never in its place: static `\stat{main/survey/a7/static/mean}`, interactive `\stat{main/survey/a7/interactive/mean}` (descriptive). RQ3's "rather than": `\stat{main/rq3/verdict}`. | `main/paas`, `main/survey/a7` | cannot say |
@@ -175,7 +175,8 @@ Each with its source:
 - a convenience sample of `\stat{main/n}`, mostly undergraduates, many of them friends or
   co-workers, and one short of the target (§10);
 - one platform, so no platform claims;
-- one grader, with codes drafted by Claude (`paper/deviations.md`);
+- one grader (`paper/deviations.md` item 3), with codes drafted by Claude (`docs/grading-rules.md`
+  §1 item 4);
 - the inference plan written after looks at the data (§10);
 - T1's overload confounds the item (§4);
 - items at ceiling and floor (6.3);
@@ -184,8 +185,8 @@ Each with its source:
 - hover unlogged, and the change in the tooltip inseparable from interactivity;
 - `\stat{main/windows/compact}` of `\stat{main/windows/participants}` windows were 800 px tall or
   less despite the full-screen request, so some interactive cards scrolled;
-- the protocol as run differed from §8: informal think-aloud and recording, researcher input,
-  disclosures in debriefs, a joint session (`paper/deviations.md`);
+- the protocol as run differed from §8: informal think-aloud, researcher input, disclosures in
+  debriefs, a joint session (`paper/deviations.md` items 6-9), and the audio recording;
 - the qualitative material is unverified.
 
 ## 8. Ethical considerations (C draft 2026-11-18, for E to rewrite)
@@ -243,7 +244,7 @@ so the deviations table is Table 1 in the PDF and the rest follow from there.
 | Table 3 | Exclusions by rule, both analyses | `paper_descriptives` report tables |
 | Table 4 | Accuracy (% correct) and median time by item and condition, main analysis (as pre-registered in Appendix C) | `report_main.txt` tables |
 | Table 5 | The survey: a1–a9 by condition, b1–b4, c1 and c2 counts | report tables |
-| Table 6 | The deviations (hand-written from `paper/deviations.md`, not generated) | `deviations.md` |
+| Table 6 | The deviations (hand-written, not generated; `paper/deviations.md` mirrors it) | `main.tex` |
 | Figure 1 | One item in both versions, as participants saw it (a screenshot of A-T6 from `/preview` in headless Chrome) | the app |
 | Figure 2 | Each participant's accuracy difference in items, with the estimate and its 95% CI | `differences_by_participant.csv`, `significance.txt` |
 | Figure 3 | Paas and a7 per participant, static against interactive, with Paas's estimate and CI | `scores.csv`, `paas_a7_pairs.csv` |

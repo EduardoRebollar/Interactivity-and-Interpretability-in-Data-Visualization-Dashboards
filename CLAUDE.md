@@ -530,7 +530,7 @@ paper/                  # the comps paper (2026-11-17); every number in it comes
   Makefile              # latexmk; regenerates neither numbers.tex nor tables/ and figures/ (they need the data)
   .gitignore            # LaTeX build files and private/; keeps figures/versions.pdf
   outline.md            # each paragraph's claim, its \stat keys and how strong it can be
-  deviations.md         # every deviation from the pre-registration and the protocol, dated
+  deviations.md         # the deviations in the paper's Table 1, in its words (since 2026-12-05)
   exploratory.md        # the post hoc descriptives, listed and defined before any was computed
   sources/              # the proposal, the ethics paper and the comps rubric (PDFs)
   private/              # gitignored: participant quotes, until Eduardo clears them
@@ -1144,8 +1144,8 @@ context cheap and the reports as long as they need to be.
   new wording on one line, every Submit where the committed version has it, no console errors.
   `irb/questionnaire.pdf` re-exported (38 pages). Not yet put to HSRRC.
 - 2026-10-13 to 2026-11-10 — **Data collection, closed at 24** (6 per cell, one short of 25).
-  Sessions were audio-recorded, and think-aloud was asked for informally: a deviation
-  (`paper/deviations.md`). Participant 19 is reinstated in the main analysis, with the
+  Sessions were audio-recorded, and think-aloud was asked for informally (the think-aloud is
+  `paper/deviations.md` item 6). Participant 19 is reinstated in the main analysis, with the
   pre-registered analysis without them reported beside it (`study-design.md` §10).
 - 2026-11-11 — **Graded, planned, tested once.** Grading by one grader, the inference plan, the
   single run of the §7 tests and §10's after-collection checks are all under Decisions made.
@@ -1450,7 +1450,7 @@ context cheap and the reports as long as they need to be.
   14 of 24 windows were 800 px tall or less (median 753, min 554), despite the full-screen ask.
 - 2026-11-22 — **The paper does not report the equivalence test** (Eduardo): accuracy is a
   difference not detected, and the TOST is future work. The notebook and §7 keep it as it ran,
-  annotated. It is deviation 13 (`paper/deviations.md`, §10), and `numbers.tex` carries no key of it.
+  annotated. It is deviation 11 (`paper/deviations.md`, §10), and `numbers.tex` carries no key of it.
 
 ## Open questions
 
