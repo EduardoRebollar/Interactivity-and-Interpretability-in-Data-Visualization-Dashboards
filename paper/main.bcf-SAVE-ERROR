@@ -2373,3 +2373,28 @@
     <bcf:datasource type="file" datatype="bibtex">references.bib</bcf:datasource>
   </bcf:bibdata>
   <bcf:section number="0">
+    <bcf:citekey order="1" intorder="1">murphy2021</bcf:citekey>
+    <bcf:citekey order="1" intorder="2">xie2022</bcf:citekey>
+    <bcf:citekey order="2" intorder="1">marler2017</bcf:citekey>
+    <bcf:citekey order="3" intorder="1">cai2024</bcf:citekey>
+    <bcf:citekey order="3" intorder="2">alieva2023</bcf:citekey>
+    <bcf:citekey order="4" intorder="1">padilla2022</bcf:citekey>
+    <bcf:citekey order="5" intorder="1">romano2020</bcf:citekey>
+    <bcf:citekey order="6" intorder="1">yi2007</bcf:citekey>
+    <bcf:citekey order="6" intorder="2">dimara2019</bcf:citekey>
+    <bcf:citekey order="7" intorder="1">lam2008</bcf:citekey>
+    <bcf:citekey order="8" intorder="1">rebollar2026mini</bcf:citekey>
+    <bcf:citekey order="9" intorder="1">yi2007</bcf:citekey>
+    <bcf:citekey order="9" intorder="2">munzner2014</bcf:citekey>
+    <bcf:citekey order="10" intorder="1">shneiderman1996</bcf:citekey>
+    <bcf:citekey order="11" intorder="1">castroalonso2019</bcf:citekey>
+    <bcf:citekey order="12" intorder="1">ware2000</bcf:citekey>
+    <bcf:citekey order="13" intorder="1">lam2008</bcf:citekey>
+    <bcf:citekey order="14" intorder="1">paas1992</bcf:citekey>
+    <bcf:citekey order="15" intorder="1">charness2012</bcf:citekey>
+    <bcf:citekey order="16" intorder="1">greenwald1976</bcf:citekey>
+    <bcf:citekey order="17" intorder="1">jones2014</bcf:citekey>
+    <bcf:citekey order="18" intorder="1">wilcoxon1945</bcf:citekey>
+    <bcf:citekey order="19" intorder="1">pratt1959</bcf:citekey>
+    <bcf:citekey order="20" intorder="1">holm1979</bcf:citekey>
+    <bcf:citekey order="21" intorder="1">altman1995</bcf:citekey>
