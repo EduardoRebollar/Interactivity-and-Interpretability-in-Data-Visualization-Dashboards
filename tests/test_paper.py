@@ -866,7 +866,7 @@ def test_tables_cite_only_numbers_numbers_tex_defines_and_type_none(figured, num
         r"\\multicolumn\{\d+\}",
         r"\\cmidrule\([a-z]*\)\{\d+-\d+\}",
         r"p\{0\.\d+\\(?:line|text)width\}",
-        r"\b(?:T[1-6]|a[1-9]|b[1-4]|c[1-3]|RQ[1-3])\b",
+        r"\b(?:Q[1-6]|a[1-9]|b[1-4]|c[1-3]|RQ[1-3])\b",
         r"\b9[05]\\%",
         r"participant 19",
     )
@@ -1046,6 +1046,13 @@ def test_main_tex_balances_its_braces_and_environments():
     opened = re.findall(r"\\begin\{([^}]*)\}", body)
     closed = re.findall(r"\\end\{([^}]*)\}", body)
     assert sorted(opened) == sorted(closed)
+
+
+def test_main_tex_names_the_items_q1_to_q6_outside_its_keys():
+    """The paper calls the items Q1-Q6 (Eduardo, 2026-12-05); the app, the data and the \\stat keys
+    keep their task ids T1-T6."""
+    text = re.sub(r"\\(?:stat|label|ref|cite)\{[^}]*\}", "", _paper_file("main.tex"))
+    assert not re.findall(r".{0,20}(?<![\w/])T[1-6](?!\w)", text)
 
 
 def test_main_tex_marks_every_claude_draft_from_beginning_to_end():

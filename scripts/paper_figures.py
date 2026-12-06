@@ -202,8 +202,8 @@ def _secondary_labels(cite: Cite) -> dict[str, str]:
         "log_time": "Time per item (ratio, interactive to static)",
         "accuracy_answered": "Accuracy, answered items only",
         "accuracy_no_heard": "Accuracy, without those who had heard details",
-        "t1_parts": f"T1 parts score (of {cite('design/t1parts')})",
-        "depth_with_t1": "Reasoning depth, with T1",
+        "t1_parts": f"{_label('T1')} parts score (of {cite('design/t1parts')})",
+        "depth_with_t1": f"Reasoning depth, with {_label('T1')}",
         "cites_values": "Justifications citing values (share)",
         "compares_series": "Justifications comparing countries (share)",
     }
@@ -358,6 +358,11 @@ def exclusions_table(cite: Cite, analyses: dict, prefix: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _label(task_id: str) -> str:
+    """An item as the paper names it: Q1-Q6 for the app's task ids T1-T6."""
+    return "Q" + task_id.removeprefix("T")
+
+
 def _items() -> list[tuple[str, str]]:
     """(task, chart) for T1-T6, which each form draws on the same chart type."""
     first, *others = (study_tasks.for_form(form) for form in sorted(study_tasks.FORMS))
@@ -395,7 +400,7 @@ def items_table(cite: Cite, p: str, what: str) -> str:
         base = f"{p}/item/{task}"
         lines.append(
             _row(
-                task,
+                _label(task),
                 chart,
                 _same_n(cite, [f"{base}/{c}/n" for c in CONDITIONS]),
                 *(cite(f"{base}/{c}/pct") for c in CONDITIONS),
@@ -723,7 +728,7 @@ def items_figure(analysis) -> str:
         "interactive": "mark=square*, mark size=2pt, interactivecolour",
     }
     # T1 at the top: item k sits at y = len - k + 1.
-    labels = ",".join(f"{{{task} {chart}}}" for task, chart in reversed(items))
+    labels = ",".join(f"{{{_label(task)} {chart}}}" for task, chart in reversed(items))
     lines = [
         header("Accuracy by item and version (main analysis)."),
         r"\begin{tikzpicture}",
