@@ -1162,7 +1162,9 @@ context cheap and the reports as long as they need to be.
     serves WUENIC's 2026 release, where 524 of the study's 10,880 values differ (377 from 2000 on;
     Laos 2024 MCV1, on B-T4, went from 69 to 55).
   - Following Appendix A, or this file's Reproducibility steps, would overwrite the committed
-    `data/deploy/coverage.csv` with that data. Not fixed yet.
+    `data/deploy/coverage.csv` with that data. Appendix A fixed 2026-12-05 (Eduardo: never replace
+    the study's data): it skips the fetch and says why. This file's steps and the scripts still
+    would overwrite it.
 - 2026-11-18 — **The rest of the paper drafted**, in four phases (ed854ce, de7dc32, 864c6cc; the
   fourth uncommitted at time of writing). Every section is now a Claude draft, marked
   `BEGIN/END CLAUDE DRAFT`, for Eduardo to rewrite. Full prose, the interpretive sections included,
