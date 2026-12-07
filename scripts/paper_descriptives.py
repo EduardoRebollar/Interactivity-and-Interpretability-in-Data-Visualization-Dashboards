@@ -27,8 +27,15 @@ boxes are replaced by a marker as the files are read, so only whether something 
 survives. The outputs go to `data/study_logs/derived/paper/` (participant data, gitignored), and
 the `README.txt` written beside them says what each file holds.
 
+The public release (`data/release/`, `scripts/export_release.py`) has no participants.csv: it
+carries About you as counts only, with no ID. Given its counts with `--about`, this runs without
+participants.csv. Nobody's E1 is known then, so the accuracy without E1 "Yes" is neither scored nor
+checked; its result is significance.txt's.
+
 Usage:
     uv run python scripts/paper_descriptives.py
+    uv run python scripts/paper_descriptives.py --derived data/release/derived \
+        --coding data/release/coding --about data/release/about_you_counts.csv --out <folder>
 """
 
 from __future__ import annotations
@@ -70,6 +77,8 @@ BOOL_COLUMNS = {
 # Read as strings, as notebooks/significance.py reads them, so the frames are the ones it tested.
 ID_COLUMNS = ("participant_id", "session_id", "unit_id")
 ZERO = 1e-9  # differences of proportions are multiples of 1/6: anything smaller is zero
+# Outcomes that need each participant's E1, which the public release does not carry.
+NEEDS_E1 = ("accuracy_no_heard",)
 
 # --- Free text (paper/exploratory.md, rules) ----------------------------------------------------
 # `answer` is free text on the written item, T1, only. On every other item it is the option
@@ -224,22 +233,43 @@ def _require_bool(frame: pd.DataFrame, name: str) -> None:
 class Inputs:
     tasks: pd.DataFrame  # tasks.csv, the pre-registered exclusions marked
     conditions: pd.DataFrame
-    participants: pd.DataFrame
+    participants: pd.DataFrame | None  # None for the public release, which has About you as counts
     depth: pd.DataFrame  # coding/depth.csv: every coded unit, participant 19's included
     verdicts: pd.DataFrame  # coding/rubric_verdicts.csv
     significance: dict[str, dict]
     rules_text: str  # docs/grading-rules.md
     coding_dir: Path
+    about: pd.DataFrame | None = None  # the release's About-you counts (scripts/export_release.py)
+
+    @property
+    def heard_known(self) -> bool:
+        """Whether each participant's E1 is known: only with participants.csv."""
+        return self.participants is not None and study_tasks.HEARD_KEY in self.participants
 
 
 def load_inputs(
-    derived: Path, coding_dir: Path, significance: Path, rules: Path, labels: dict[str, str]
+    derived: Path,
+    coding_dir: Path,
+    significance: Path,
+    rules: Path,
+    labels: dict[str, str],
+    about: Path | None = None,
 ) -> Inputs:
+    """The files, free text masked. participants.csv, or else (the public release) `about`, the
+    About-you counts with no ID."""
     tasks = read_csv(derived / "tasks.csv")
     tasks = mask(tasks, TASK_TEXT)
     tasks = mask(tasks, (WRITTEN_ANSWER,), rows=tasks["kind"] == coding.WRITTEN_KIND)
     conditions = mask(read_csv(derived / "conditions.csv"), CONDITION_TEXT)
-    participants = mask(read_csv(derived / "participants.csv"), PARTICIPANT_TEXT)
+    if (derived / "participants.csv").exists():
+        participants = mask(read_csv(derived / "participants.csv"), PARTICIPANT_TEXT)
+    elif about is None:
+        raise PaperError(
+            f"{derived / 'participants.csv'} is missing; for the public release, pass its "
+            "About-you counts with --about"
+        )
+    else:
+        participants = None
     _require_bool(tasks, "tasks.csv")
     _require_bool(conditions, "conditions.csv")
     for path in (significance, rules):
@@ -256,6 +286,7 @@ def load_inputs(
         ),
         rules_text=rules.read_text(encoding="utf-8"),
         coding_dir=coding_dir,
+        about=None if about is None else read_csv(about),
     )
 
 
@@ -358,7 +389,9 @@ def build_analyses(inputs: Inputs, sig: ModuleType) -> dict[str, Analysis]:
         (MAIN, main_tasks, main_conditions, main_report),
         (PREREGISTERED, inputs.tasks, inputs.conditions, preregistered_report),
     ):
-        scores = sig.participant_scores(frame, conditions, inputs.depth, inputs.participants)
+        scores = sig.participant_scores(
+            frame, conditions, inputs.depth, inputs.participants, inputs.heard_known
+        )
         analyses[name] = Analysis(name, frame, conditions, tuple(report), scores)
     return analyses
 
@@ -372,7 +405,9 @@ def paired(scores: pd.DataFrame, column: str) -> pd.DataFrame:
 
 
 def check_against_run(analyses: dict[str, Analysis], run: dict[str, dict], sig: ModuleType) -> None:
-    """Each analysis's n, n per outcome, and ceiling counts, against significance.txt."""
+    """Each analysis's n, n per outcome, and ceiling counts, against significance.txt. An outcome
+    that needs E1 is not checked when the files carry no E1 (the public release): it was not
+    scored here, so there is nothing to check it against."""
     problems = []
     for name, analysis in analyses.items():
         printed = run[name]
@@ -380,6 +415,8 @@ def check_against_run(analyses: dict[str, Analysis], run: dict[str, dict], sig: 
         if printed["n"] != n:
             problems.append(f"{name}: n = {n} here, {printed['n']} in the run")
         for outcome, row in printed["outcomes"].items():
+            if outcome in NEEDS_E1 and outcome not in analysis.scores:
+                continue
             ours = len(paired(analysis.scores, outcome)) if outcome in analysis.scores else None
             theirs = None if row is None else int(row["n"])
             if ours != theirs:
@@ -433,8 +470,17 @@ def _title(analysis: Analysis) -> str:
     return f"As pre-registered: the exclusion rules as written, without participant {who}, n = {n}"
 
 
-def report_text(analysis: Analysis, participants: pd.DataFrame) -> str:
-    """analysis/report.py's render(), the tables of report_section10.txt, for one analysis."""
+NO_E1_TABLE = (
+    "Not in these files: no participant's E1 is known, so nobody can be left out. The "
+    "confirmatory result is in significance.txt."
+)
+
+
+def report_text(analysis: Analysis, participants: pd.DataFrame | None) -> str:
+    """analysis/report.py's render(), the tables of report_section10.txt, for one analysis.
+    Without participants.csv (the public release), render() would print the word-of-mouth
+    table's "without E1 Yes" rows over everyone, as if nobody had said Yes; the table is
+    replaced by a line saying why it is absent."""
     lines = [
         _title(analysis),
         "Post hoc and descriptive (paper/exploratory.md, item 1): no test, interval or p-value;",
@@ -449,6 +495,13 @@ def report_text(analysis: Analysis, participants: pd.DataFrame) -> str:
     body = study_report.render(
         analysis.tasks, analysis.conditions, list(analysis.exclusions), participants
     )
+    if participants is None:
+        # The same table render() printed, as it printed it, so the replacement is exact.
+        with pd.option_context("display.width", 120, "display.max_columns", 20):
+            table = study_report.word_of_mouth(analysis.tasks, None).to_string()
+        if body.count(table) != 1:
+            raise PaperError("the report's word-of-mouth table is not where it was expected")
+        body = body.replace(table, NO_E1_TABLE)
     return "\n".join([*lines, "", body])
 
 
@@ -1276,13 +1329,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--significance", type=Path, help="default: DERIVED/significance.txt")
     parser.add_argument("--rules", type=Path, default=GRADING_RULES)
     parser.add_argument("--out", type=Path, help="default: DERIVED/paper")
+    parser.add_argument(
+        "--about", type=Path, help="the release's About-you counts, used without participants.csv"
+    )
     args = parser.parse_args(argv)
     significance = args.significance or args.derived / "significance.txt"
     out = args.out or args.derived / "paper"
 
     sig = load_notebook()
     try:
-        inputs = load_inputs(args.derived, args.coding, significance, args.rules, sig.LABELS)
+        inputs = load_inputs(
+            args.derived, args.coding, significance, args.rules, sig.LABELS, args.about
+        )
         outputs = build(inputs, sig)
     except (PaperError, sig.PlanError, coding.CodingError) as exc:
         print(f"Refusing to write: {exc}", file=sys.stderr)
@@ -1293,6 +1351,11 @@ def main(argv: list[str] | None = None) -> int:
         "re-derived exclusion flags and T1's verdicts match tasks.csv; the reviewed sheets are "
         "the ones scoring used."
     )
+    if not inputs.heard_known:
+        print(
+            "No participant's E1 in these files: the accuracy without E1 'Yes' was neither scored "
+            "nor checked (its result is significance.txt's)."
+        )
     print(f"Wrote {len(written)} files to {out} (README.txt says what each holds).")
     return 0
 

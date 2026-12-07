@@ -1,0 +1,61 @@
+MAIN: with participant 19 (deviation): n = 24
+=============================================
+
+Main tests (Holm across RQ1-RQ3; two-sided; adjusted for half and form)
+----------------------------------------------------------------------------
+outcome                                       n  effect [95% CI]                 t (df)      p  Holm p Wilcoxon p    dz
+RQ1 accuracy (proportion correct, T1-T6)     24  +0.056 [-0.035, +0.146]      1.27 (21)  0.217   0.433      0.373  0.26
+RQ2 reasoning depth (0-2, T2-T6)             24  +0.05 [-0.13, +0.23]         0.59 (21)  0.560   0.560      0.536  0.12
+RQ3 mental effort (Paas 1-9)                 24  -0.63 [-1.35, +0.10]        -1.79 (21)  0.088   0.264      0.100 -0.37
+
+Secondary (estimates; not main tests)
+----------------------------------------------------------------------------
+outcome                                       n  effect [95% CI]                 t (df)      p  Holm p Wilcoxon p    dz
+Time on task (geometric mean, T1-T6)         23  x1.17 [1.05, 1.30]           3.15 (20)  0.005       -      0.035  0.66
+Accuracy, answered items only                24  +0.061 [-0.028, +0.150]      1.43 (21)  0.169       -      0.319  0.29
+Accuracy, without E1 'Yes'                   23  +0.048 [-0.046, +0.142]      1.07 (20)  0.297       -      0.476  0.22
+T1 parts score (0-3)                         24  +0.29 [-0.12, +0.70]         1.48 (21)  0.153       -      0.206  0.30
+Reasoning depth (0-2) with T1                24  +0.08 [-0.08, +0.25]         1.03 (21)  0.315       -      0.293  0.21
+Cites values (share, T2-T6)                  24  +0.092 [-0.025, +0.209]      1.63 (21)  0.118       -      0.084  0.33
+Compares countries (share, T2-T6)            24  -0.042 [-0.154, +0.070]     -0.77 (21)  0.448       -      0.563 -0.16
+
+Accuracy equivalence (TOST, bound +/-0.167 = 1 item of 6): 90% CI [-0.019, +0.131], p = 0.009 -> equivalent: no difference as large as the bound
+In items out of 6: +0.33 [-0.21, +0.88]
+Accuracy permutation check (10,000 re-deals of order): p = 0.224
+Cells (interactive half-form): {'int1-A': 6, 'int1-B': 6, 'int2-A': 6, 'int2-B': 6}
+Half effect (descriptive): +0.014; form effect (descriptive): -0.028; + means higher in the second half / on form B.
+RQ3 'rather than' (Paas falls, Holm p < .05, and accuracy equivalent): Paas falls no, accuracy equivalent yes -> not supported
+
+All items right (ceiling): static 3 of 24, interactive 6 of 24
+Degraded sessions (logger spooled): 0; none, so section 7's timing re-run has nothing to drop
+
+AS PRE-REGISTERED: without participant 19: n = 23
+=================================================
+
+Main tests (Holm across RQ1-RQ3; two-sided; adjusted for half and form)
+----------------------------------------------------------------------------
+outcome                                       n  effect [95% CI]                 t (df)      p  Holm p Wilcoxon p    dz
+RQ1 accuracy (proportion correct, T1-T6)     23  +0.076 [-0.008, +0.160]      1.88 (20)  0.074   0.222      0.206  0.39
+RQ2 reasoning depth (0-2, T2-T6)             23  +0.09 [-0.08, +0.25]         1.10 (20)  0.285   0.285      0.350  0.23
+RQ3 mental effort (Paas 1-9)                 23  -0.56 [-1.32, +0.19]        -1.56 (20)  0.134   0.268      0.157 -0.33
+
+Secondary (estimates; not main tests)
+----------------------------------------------------------------------------
+outcome                                       n  effect [95% CI]                 t (df)      p  Holm p Wilcoxon p    dz
+Time on task (geometric mean, T1-T6)         22  x1.17 [1.05, 1.30]           2.94 (19)  0.008       -      0.036  0.63
+Accuracy, answered items only                23  +0.081 [-0.001, +0.164]      2.05 (20)  0.053       -      0.169  0.43
+Accuracy, without E1 'Yes'                   22  +0.068 [-0.018, +0.155]      1.65 (19)  0.115       -      0.279  0.35
+T1 parts score (0-3)                         23  +0.34 [-0.08, +0.76]         1.68 (20)  0.109       -      0.120  0.35
+Reasoning depth (0-2) with T1                23  +0.12 [-0.05, +0.28]         1.48 (20)  0.156       -      0.162  0.31
+Cites values (share, T2-T6)                  23  +0.118 [+0.010, +0.227]      2.27 (20)  0.034       -      0.034  0.48
+Compares countries (share, T2-T6)            23  -0.031 [-0.146, +0.085]     -0.56 (20)  0.582       -      0.701 -0.12
+
+Accuracy equivalence (TOST, bound +/-0.167 = 1 item of 6): 90% CI [+0.006, +0.146], p = 0.018 -> equivalent: no difference as large as the bound
+In items out of 6: +0.46 [-0.05, +0.96]
+Accuracy permutation check (10,000 re-deals of order): p = 0.076
+Cells (interactive half-form): {'int1-A': 6, 'int1-B': 6, 'int2-A': 5, 'int2-B': 6}
+Half effect (descriptive): +0.034; form effect (descriptive): -0.048; + means higher in the second half / on form B.
+RQ3 'rather than' (Paas falls, Holm p < .05, and accuracy equivalent): Paas falls no, accuracy equivalent yes -> not supported
+
+All items right (ceiling): static 2 of 23, interactive 6 of 23
+Degraded sessions (logger spooled): 0; none, so section 7's timing re-run has nothing to drop

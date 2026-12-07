@@ -83,6 +83,13 @@ DEPTH_CODES = ("cites_values", "compares_series")
 PERMUTATION_REPS = 10_000
 PERMUTATION_SEED = 2026
 HEARD_COLUMN, HEARD_YES = "heard_details", "Yes"  # src/tasks.py HEARD_KEY, HEARD_YES
+# The public release (data/release/, scripts/export_release.py) carries About you as counts only,
+# so it has no participant's E1. Without it, the accuracy without E1 "Yes" cannot be scored: the
+# row reads "not available" rather than silently equalling the accuracy of everyone.
+NO_E1_NOTE = (
+    "E1 (heard details) is not in these files, so 'Accuracy, without E1 'Yes'' is not available. "
+    "The confirmatory run's value is in significance.txt."
+)
 
 LABELS = {
     "accuracy": "RQ1 accuracy (proportion correct, T1-T6)",
@@ -120,12 +127,16 @@ def participant_scores(
     conditions: pd.DataFrame,
     depth: pd.DataFrame | None = None,
     participants: pd.DataFrame | None = None,
+    heard_known: bool = True,
 ) -> pd.DataFrame:
     """One row per participant x condition: every score a test below runs on.
 
     Follows `analysis/report.py`: accuracy over the rows `use_accuracy` keeps, NaN while any of
     them is uncoded; Paas and depth for participants with at least one usable row; time over the
     rows `use_timing` keeps.
+
+    `heard_known` False (files with no participant's E1, as the public release has) leaves out
+    `accuracy_no_heard`, which could otherwise only equal `accuracy`.
     """
     tasks = tasks.copy()
     tasks["participant_id"] = tasks["participant_id"].astype(str)
@@ -183,6 +194,8 @@ def participant_scores(
             coded.groupby("session_id")["depth"].mean()
         )
 
+    if not heard_known:
+        return scores.sort_values(["participant_id", "condition_order"]).reset_index(drop=True)
     heard: set[str] = set()
     if participants is not None and HEARD_COLUMN in participants:
         yes = participants[HEARD_COLUMN] == HEARD_YES
@@ -451,10 +464,13 @@ def analyse(
     participants: pd.DataFrame | None,
     title: str,
     interim: bool = False,
+    heard_known: bool = True,
 ) -> str:
     """One full analysis, rendered: scores, readiness, the tests, Holm and the TOST."""
-    scores = participant_scores(tasks, conditions, depth, participants)
+    scores = participant_scores(tasks, conditions, depth, participants, heard_known)
     notes = check_ready(tasks, scores, interim)
+    if not heard_known:
+        notes.append(NO_E1_NOTE)
     results, adjusted = run(scores)
     n = scores["participant_id"].nunique()
     banner = f"{title}: n = {n}"
@@ -787,6 +803,9 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 1
         depth, participants = _read(args.depth), _read(args.derived / "participants.csv")
+    # Made-up data has no E1 and has always been scored as if nobody said Yes; real files without
+    # it (the public release) cannot say who did.
+    heard_known = args.simulate or (participants is not None and HEARD_COLUMN in participants)
 
     who = ", ".join(REINSTATED)
     try:
@@ -800,6 +819,7 @@ def main(argv: list[str] | None = None) -> int:
                 participants,
                 f"MAIN: with participant {who} (deviation)",
                 args.interim,
+                heard_known,
             ),
             analyse(
                 tasks,
@@ -808,6 +828,7 @@ def main(argv: list[str] | None = None) -> int:
                 participants,
                 f"AS PRE-REGISTERED: without participant {who}",
                 args.interim,
+                heard_known,
             ),
         ]
     except PlanError as exc:

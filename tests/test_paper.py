@@ -1005,6 +1005,106 @@ def test_every_file_main_tex_reads_is_in_the_repository():
             assert path.exists(), f"{source.name} reads {name}, which is missing"
 
 
+# --- The public release: no participants.csv, About you as counts (data/release/) -------------
+def _release_script():
+    """scripts/export_release.py, loaded once whichever test file loads it first."""
+    if "export_release" not in sys.modules:
+        spec = importlib.util.spec_from_file_location(
+            "export_release", ROOT / "scripts" / "export_release.py"
+        )
+        module = importlib.util.module_from_spec(spec)
+        sys.modules["export_release"] = module
+        spec.loader.exec_module(module)
+    return sys.modules["export_release"]
+
+
+# The keys only who said E1 "Yes" can give: the accuracy without them, described per condition and
+# per participant (its estimate, interval and p are significance.txt's, which the release has), and
+# the pre-registered analysis's sample, which is everyone but participant 19.
+def _needs_a_person(key: str) -> bool:
+    parts = key.split("/")
+    no_heard = parts[1] == "accuracy_no_heard" and parts[2] in ("diff", "interactive", "static")
+    return no_heard or key in ("pre/heard/yes", "pre/sample/n")
+
+
+@pytest.fixture(scope="module")
+def released(built, tmp_path_factory) -> dict:
+    """The made-up study as data/release/ holds it: participants.csv gone, About you as the counts
+    export_release.py writes from it, and numbers.tex written from those."""
+    root = tmp_path_factory.mktemp("release")
+    study = _copy(built, root)
+    participants = _release_script().read_frame(study["derived"] / "participants.csv")
+    (study["derived"] / "participants.csv").unlink()
+    about = root / "about_you_counts.csv"
+    _release_script().about_counts(participants).to_csv(about, index=False)
+    study = {**study, "about": about, "numbers": root / "numbers.tex"}
+    argv = ["--derived", str(study["derived"]), "--coding", str(study["coding"])]
+    argv += ["--about", str(about)]
+    assert numbers_script.main([*argv, "--out", str(study["numbers"])]) == 0
+    return study
+
+
+def test_release_numbers_are_the_full_runs_but_what_needs_a_person(released, numbered):
+    full = _defined(numbered)
+    ours = _defined(released["numbers"].read_text(encoding="utf-8"))
+    assert {k: v for k, v in full.items() if k in ours} == ours, "every value as in the full run"
+    missing = set(full) - set(ours)
+    assert missing == {k for k in full if _needs_a_person(k)}
+    assert any(k.startswith("main/accuracy_no_heard/diff/") for k in missing)
+    for key in ("main/accuracy_no_heard/est", "main/accuracy_no_heard/p", "main/heard/yes"):
+        assert ours[key] == full[key], key
+    assert ours["main/sample/n"] == "24" and ours["main/heard/yes"] == "1"
+
+
+def test_release_tables_and_figures_are_the_full_runs(released, figured, tmp_path):
+    argv = ["--derived", str(released["derived"]), "--coding", str(released["coding"])]
+    argv += ["--about", str(released["about"]), "--numbers", str(released["numbers"])]
+    assert figures_script.main([*argv, "--out", str(tmp_path), "--no-browser"]) == 0
+    assert _generated(tmp_path) == _generated(figured)
+
+
+def test_release_descriptives_leave_out_what_needs_e1_and_say_so(released, built, tmp_path):
+    argv = ["--derived", str(released["derived"]), "--coding", str(released["coding"])]
+    assert paper.main([*argv, "--about", str(released["about"]), "--out", str(tmp_path)]) == 0
+    ours = pd.read_csv(tmp_path / "scores.csv", dtype={"participant_id": str})
+    full = _output(built, "scores.csv")
+    pd.testing.assert_frame_equal(ours, full.drop(columns="accuracy_no_heard"))
+    summary = pd.read_csv(tmp_path / "scores_summary.csv")
+    assert "accuracy_no_heard" not in set(summary["outcome"])
+    for name in ("report_main.txt", "report_preregistered.txt"):
+        report = (tmp_path / name).read_text(encoding="utf-8")
+        assert paper.NO_E1_TABLE in report, name
+        assert "without E1 Yes" not in report, "no table over everyone, as if nobody said Yes"
+        assert "About you: the sample" not in report, "no About you per answer"
+
+
+def test_release_numbers_refuse_without_the_counts(released, tmp_path, capsys):
+    argv = ["--derived", str(released["derived"]), "--coding", str(released["coding"])]
+    assert numbers_script.main([*argv, "--out", str(tmp_path / "numbers.tex")]) == 1
+    assert "--about" in capsys.readouterr().err
+    assert not (tmp_path / "numbers.tex").exists()
+
+
+def test_the_notebook_on_release_files_gives_every_result_but_the_one_needing_e1(released, built):
+    """The notebook is seeded, so on the released files it prints the full run's results, but the
+    accuracy without E1 "Yes", which it says is not available."""
+    printed = io.StringIO()
+    argv = ["--derived", str(released["derived"])]
+    with contextlib.redirect_stdout(printed):
+        assert sig.main([*argv, "--depth", str(released["coding"] / "depth.csv")]) == 0
+    text = printed.getvalue()
+    assert sig.NO_E1_NOTE in text
+    ours = paper.parse_significance(text, sig.LABELS)
+    full = paper.parse_significance(
+        (built["derived"] / "significance.txt").read_text(encoding="utf-8"), sig.LABELS
+    )
+    for name in full:
+        assert "accuracy_no_heard" in full[name]["outcomes"]
+        assert "accuracy_no_heard" not in ours[name]["outcomes"]
+        rest = {k: v for k, v in full[name]["outcomes"].items() if k != "accuracy_no_heard"}
+        assert ours[name]["outcomes"] == rest, name
+
+
 # --- paper/main.tex and paper/references.bib, checked without a TeX installation ---------------
 BIB_ENTRY = re.compile(r"^@(\w+)\{([^,\s]+),", flags=re.MULTILINE)
 PROPOSAL_GROUP = "% ===== 1."

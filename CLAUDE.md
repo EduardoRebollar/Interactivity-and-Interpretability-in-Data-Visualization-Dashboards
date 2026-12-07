@@ -144,6 +144,14 @@ the chips (16 KB in all), from flagcdn.com, so no flag is fetched mid-task. Gene
 checked by `tests/test_consent.py`; never hand-edited. Kept out of the page's initial load
 (`assets_path_ignore`) and loaded only when the copy is downloaded.
 
+**To be committed (built 2026-12-07, not yet committed): `data/release/`,** the de-identified study
+data the comps rubric asks for (~800 KB). Written by `scripts/export_release.py` (`review`, `build`,
+`check`), never hand-edited. It holds no absolute time, no consent event, no About you per person
+(only counts, groups of five or more), no practice item, and no E2, E3 or "Other" text. Free text
+is held back until its review decision is made in `data/study_logs/release_review.csv`
+(gitignored). Excluded from Vercel's bundle. Its README says what was removed and why.
+`tests/test_release.py` checks it, and checks it against the private data where that exists.
+
 ### Deployment
 
 - Hosted on Vercel; participants complete the whole session from one URL.
@@ -480,6 +488,7 @@ data/
   consent/              # signed consent records from local runs (gitignored; created on demand)
   deploy/
     coverage.csv        # committed build artifact (named exemption)
+  release/              # the de-identified public data: events, scored frames, coding, About-you counts, README
 docs/
   visual-spec.md        # locked visual decisions (colors, chart types, layout)
   chart-handoff/        # the charts' visual style (2026-10-11): README, screenshots, renderer; Form A only
@@ -554,6 +563,7 @@ scripts/
   paper_descriptives.py # paper/exploratory.md items 1-7 -> data/study_logs/derived/paper/; runs no test
   paper_numbers.py      # significance.txt, the descriptives and the code -> paper/numbers.tex; runs no test
   paper_figures.py      # the same sources -> paper/tables/, paper/figures/; Figure 1 via headless Chrome
+  export_release.py     # review / build / check data/release/; free text held until reviewed; no absolute time
   view_data.py          # local data viewer on 127.0.0.1:8051; read-only
   check_contrast.py     # WCAG contrast and colour-blind separation report for the palette
   check_bundle.py       # serves the app from requirements.txt alone, in a throwaway venv
@@ -574,6 +584,7 @@ tests/
   test_viewer.py        # each health check trips on its fault; masking; download re-scores
   test_significance.py  # error rates, power, the mixed-model match, the plan's refusals, reinstating 19
   test_paper.py         # the paper scripts on made-up data (tests trapped, no free text, no typed number); every \stat defined
+  test_release.py       # the release: no time, contact details, per-person About you; against the private data
   test_app.py           # callbacks called directly, a DB outage, clientside JS run under Node
   test_consent.py       # the pinned consent text, the signed record, export and withdrawal scripts
   test_questionnaire.py # the IRB questionnaire: every question and option, the app's styles, no key
@@ -1196,6 +1207,15 @@ context cheap and the reports as long as they need to be.
     drafts are still Claude's, and the AI-use statement says they were revised.
   - Prose +4.7% (about 9.7 of 10 pages by the outline's 950 words a page), which leaves little
     room for the exemplar quotes. 45 paper tests pass; the PDF builds clean.
+- 2026-12-07 — **The public data release is built, not committed** (`data/release/`,
+  `scripts/export_release.py`). From it, every number, table and figure the paper prints comes out
+  as in `paper/`, except Figure 1, which reads no data. 36 unprinted keys need someone's E1 and
+  cannot be computed. 8 of 311 written answers were flagged: seven mention a mouse, one says the
+  chart hurt their eyes. Eduardo kept all 8, so every answer is released. Before committing, ask
+  HSRRC whether request-form items 14 and 17 ("aggregate data", "never raw participant
+  information") allow event-level data. `main.tex` already says the data is in `data/release/`
+  (Ethics, "Where the data is"; Appendix A; Claude drafts), so commit it with the release, not
+  before.
 - **Now: the paper.** Start with the open items in `main.tex`'s box: the supervisor's answers,
   HSRRC's approval of the recordings, the due dates, the qualitative spot-check, and what the paper
   says about data access. Then rewrite the drafts, section by section, against `paper/outline.md`.

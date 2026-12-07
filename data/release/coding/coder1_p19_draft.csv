@@ -1,0 +1,21 @@
+unit_id,justification,cites_values,compares_series
+94e37246dc7967a5,I chose Mozambique because it has the sixth highest bar at about 83% coverage.,1,0
+688866f04d00f8de,Chad and Somalia appear to be the only two countries with coverage below 50% by the color key on the right side.,0,1
+aa424d6349f23a7f,I selected the coverage percentages below 50 on the color key and confirmed the countries on the map by hovering my mouse over them.,0,0
+ce8950f19327d6d7,"I chose India because it has the largest vertical distance from the no change line, which indicates the change in coverage from 2000 to 2024.",0,0
+16ca7c5ed11f0477,I chose India because I was able to sort by highest to lowest coverage and clearly see that India has the third highest coverage at about 90%.,1,0
+91f561bc78d1d41b,I deselected every country except for Central African Rep. and Ethiopia and looked where the lines crossed.,0,1
+20453f9e928e49ea,"In 2024 Nepal has the lightest color box, which indicates that it has the highest coverage.",1,0
+f4030106f64dc9dc,"Ukraine starts at 100% coverage in 2000, it maintains high coverage about 2007 where it drops significantly. It changes a lot until 2019 where it begins to stabilize and approach 90%.
+
+India starts at just under 60% coverage in 200 and steadily increases until 2024 with a slight dip in coverage after 2019.
+
+These trends are very different because one country has increasing coverage year over year and the other country has sharp increases and decreases.",1,1
+250f94dfb3070394,"I was pretty sure it was Chad by the coloring, but I shorted by lowest cell first and was able to verify the answer by hovering my mouse over the cells.",0,0
+18c7b0fda402186b,"Following the Pakistan and Mozambique lines from the year 2000 to 2024, the year 2019 is about when the two lines cross.",1,1
+d935482ee9fca95d,"I was able to highlight the countries that had the highest increase in coverage, and I could hover over the points to see the 2000 and 2024 coverage percents.",0,0
+f1a05b50ba107e6a,"Brazil started the year 2000 with 100% coverage and it began to drop around 2010. Through the decade it decreased, hitting a minimum in 2019 of 70% coverage. Around 2021 the coverage began to increase back up to 90%.
+
+Uganda started the year 2000 with about 50% coverage and it steadily increased, peaking around 2017 at close to 95% coverage before slightly decreasing to 90%.
+
+These trends are different because Brazil was at 100% before decreasing, and Uganda was at 50% and steadily increased.",1,1

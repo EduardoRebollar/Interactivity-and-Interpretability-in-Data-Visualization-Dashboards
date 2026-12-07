@@ -1,0 +1,11 @@
+unit_id,description,part_a,part_b,part_c,a,b,c,contradicts
+f4030106f64dc9dc,"Ukraine starts at 100% coverage in 2000, it maintains high coverage about 2007 where it drops significantly. It changes a lot until 2019 where it begins to stabilize and approach 90%.
+
+India starts at just under 60% coverage in 200 and steadily increases until 2024 with a slight dip in coverage after 2019.
+
+These trends are very different because one country has increasing coverage year over year and the other country has sharp increases and decreases.",India's coverage rose over the period,Ukraine's coverage fell and then recovered,"India overtook or passed Ukraine, or the two ended close or level",1,1,0,0
+f1a05b50ba107e6a,"Brazil started the year 2000 with 100% coverage and it began to drop around 2010. Through the decade it decreased, hitting a minimum in 2019 of 70% coverage. Around 2021 the coverage began to increase back up to 90%.
+
+Uganda started the year 2000 with about 50% coverage and it steadily increased, peaking around 2017 at close to 95% coverage before slightly decreasing to 90%.
+
+These trends are different because Brazil was at 100% before decreasing, and Uganda was at 50% and steadily increased.",Uganda's coverage rose over the period,Brazil's coverage fell and then recovered,"Uganda overtook or passed Brazil, or the two ended close or level",1,1,1,0

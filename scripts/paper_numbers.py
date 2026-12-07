@@ -20,8 +20,16 @@ pre-registered). The sample's background is written only in groups of five or mo
 (docs/study-design.md section 6.2): a smaller group gets no key, so a sentence that needs one fails
 to build until the group is merged.
 
+The public release (`data/release/`, `scripts/export_release.py`) carries About you as counts,
+with no ID. Given them with `--about`, the main analysis's sample and its E1 "Yes" count come from
+those counts, which hold everyone the main analysis includes. The pre-registered analysis's sample
+size and E1 count need to know which row is participant 19's, so they are not written then, and
+neither is any descriptive of the accuracy without E1 "Yes" (paper_descriptives.py).
+
 Usage:
     uv run python scripts/paper_numbers.py        # writes paper/numbers.tex
+    uv run python scripts/paper_numbers.py --derived data/release/derived \
+        --coding data/release/coding --about data/release/about_you_counts.csv --out <file>
 """
 
 from __future__ import annotations
@@ -509,7 +517,14 @@ def review(numbers: Numbers, outputs: dict[str, object]) -> None:
 
 
 # --- The report's tables (analysis/report.py), per analysis --------------------------------------
-def report_tables(numbers: Numbers, analyses: dict, participants: pd.DataFrame) -> None:
+def report_tables(
+    numbers: Numbers,
+    analyses: dict,
+    participants: pd.DataFrame | None,
+    about: pd.DataFrame | None = None,
+) -> None:
+    """The report's tables per analysis, and the sample: from participants.csv, or, for the public
+    release, from its About-you counts (`about`), for the main analysis only."""
     put = numbers.put
     for name, analysis in analyses.items():
         p, tasks = PREFIX[name], analysis.tasks
@@ -572,6 +587,10 @@ def report_tables(numbers: Numbers, analyses: dict, participants: pd.DataFrame) 
             put(f"{p}/skips/{condition}/justifications", whole(row["skipped_justification"]))
 
         survey(numbers, p, analysis)
+        if participants is None:
+            if name == "main":
+                sample_from_counts(numbers, p, about, analysis)
+            continue
         people = participants[participants["participant_id"].isin(analysis.included)]
         put(f"{p}/sample/n", whole(len(people)))
         put(f"{p}/heard/yes", whole((people[study_tasks.HEARD_KEY] == study_tasks.HEARD_YES).sum()))
@@ -639,6 +658,83 @@ def sample(numbers: Numbers, p: str, people: pd.DataFrame) -> None:
                 put(f"{p}/sample/field/{field}", whole(n))
 
 
+# --- The sample, from the public release's About-you counts ---------------------------------------
+# scripts/export_release.py writes them: per question, the people who answered, and groups of five
+# or more, each listing the answers it holds, joined by ABOUT_SEPARATOR.
+ABOUT_SEPARATOR = " | "
+
+
+def _about_rows(about: pd.DataFrame, question: str, statistic: str) -> pd.DataFrame:
+    return about[(about["question"] == question) & (about["statistic"] == statistic)]
+
+
+def _about_value(about: pd.DataFrame, question: str, statistic: str) -> float:
+    rows = _about_rows(about, question, statistic)
+    if len(rows) != 1:
+        raise NumbersError(f"About-you counts: {question} has {len(rows)} {statistic!r} rows")
+    return float(rows["value"].iloc[0])
+
+
+def _about_groups(about: pd.DataFrame, question: str) -> list[tuple[frozenset[str], int]]:
+    rows = _about_rows(about, question, "count")
+    return [
+        (frozenset(str(answers).split(ABOUT_SEPARATOR)), int(value))
+        for answers, value in zip(rows["answers"], rows["value"], strict=True)
+    ]
+
+
+def sample_from_counts(numbers: Numbers, p: str, about: pd.DataFrame | None, analysis) -> None:
+    """`sample()`, and the sample's size and E1 "Yes" count, from the release's counts. Only for an
+    analysis that includes everyone who reached About you, as the main analysis does: the counts
+    have no ID, so they cannot leave anyone out. A group the counts split differently is not
+    derivable and gets no key, as a group under five gets none."""
+    if about is None:
+        raise NumbersError("no participants.csv and no About-you counts (--about)")
+    reached = int(_about_value(about, "(About you)", "participants"))
+    everyone = analysis.tasks["participant_id"].astype(str).nunique()
+    if not reached == len(analysis.included) == everyone:
+        raise NumbersError(
+            f"the About-you counts hold {reached} people and the {analysis.name} analysis "
+            f"{len(analysis.included)} of {everyone}: the counts cannot describe its sample"
+        )
+    put = numbers.put
+    put(f"{p}/sample/n", whole(reached))
+    heard = dict((next(iter(g)), n) for g, n in _about_groups(about, study_tasks.HEARD_KEY))
+    put(f"{p}/heard/yes", whole(heard.get(study_tasks.HEARD_YES, 0)))
+
+    put(f"{p}/sample/age/n", whole(_about_value(about, "age", "answered")))
+    put(f"{p}/sample/age/median", number(_about_value(about, "age", "median")))
+    put(f"{p}/sample/age/min", whole(_about_value(about, "age", "min")))
+    put(f"{p}/sample/age/max", whole(_about_value(about, "age", "max")))
+
+    def group(key: str, column: str, *answers: str) -> None:
+        wanted = set(answers)
+        groups = _about_groups(about, column)
+        if any(g & wanted and not g <= wanted for g, _ in groups):
+            return
+        count = sum(n for g, n in groups if g <= wanted)
+        numbers.group(f"{p}/sample/{key}", count, int(_about_value(about, column, "answered")))
+
+    group("undergrad", "role", "Undergraduate student")
+    group("trackpad", "pointer", "Trackpad / touchpad")
+    group("statscourse", "stats_course", "Yes")
+    group("health/yes", "health_background", "Yes")
+    group("readcharts/weekly", "read_charts", "About weekly", "Daily or almost daily")
+    group("makecharts/monthly", "make_charts", "About monthly", "About weekly or more")
+    topic = next(q for q in study_tasks.ABOUT_QUESTIONS if q.key == "topic_familiarity")
+    group("topic/little", "topic_familiarity", *(a for a in topic.options if str(a)[:1] in "12"))
+    fields: dict[str, int] = {}
+    for answers, n in _about_groups(about, "field"):
+        field = FIELDS[next(iter(answers))] if len(answers) == 1 else "other"
+        fields[field] = fields.get(field, 0) + n
+    small = [field for field, n in fields.items() if n < MIN_GROUP and field != "other"]
+    fields["other"] = fields.get("other", 0) + sum(fields.pop(field) for field in small)
+    if all(n >= MIN_GROUP for n in fields.values() if n):
+        for field, n in fields.items():
+            if n:
+                put(f"{p}/sample/field/{field}", whole(n))
+
+
 # --- Assembling and writing -----------------------------------------------------------------------
 def build_numbers(
     inputs,
@@ -661,7 +757,7 @@ def build_numbers(
     exploratory(numbers, outputs, sig.ITEMS_PER_CONDITION)
     if analyses is None:
         analyses = pdesc.build_analyses(inputs, sig)
-    report_tables(numbers, analyses, inputs.participants)
+    report_tables(numbers, analyses, inputs.participants, inputs.about)
     return numbers
 
 
@@ -703,13 +799,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--significance", type=Path, help="default: DERIVED/significance.txt")
     parser.add_argument("--rules", type=Path, default=pdesc.GRADING_RULES)
     parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument(
+        "--about", type=Path, help="the release's About-you counts, used without participants.csv"
+    )
     args = parser.parse_args(argv)
     significance_path = args.significance or args.derived / "significance.txt"
 
     sig = pdesc.load_notebook()
     try:
         inputs = pdesc.load_inputs(
-            args.derived, args.coding, significance_path, args.rules, sig.LABELS
+            args.derived, args.coding, significance_path, args.rules, sig.LABELS, args.about
         )
         numbers = build_numbers(inputs, sig, pdesc)
     except (pdesc.PaperError, sig.PlanError, coding.CodingError, NumbersError) as exc:

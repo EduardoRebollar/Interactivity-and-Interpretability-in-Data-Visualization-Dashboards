@@ -1,0 +1,13 @@
+unit_id,participant_id,session_id,condition,form,task_id
+16ca7c5ed11f0477,19,5fcbed3c-a399-441a-8d53-c71ca54e36ce,interactive,A,T2
+18c7b0fda402186b,19,2f884657-ffbd-438a-a782-eb29a4674bc7,static,B,T6
+20453f9e928e49ea,19,2f884657-ffbd-438a-a782-eb29a4674bc7,static,B,T4
+250f94dfb3070394,19,5fcbed3c-a399-441a-8d53-c71ca54e36ce,interactive,A,T4
+688866f04d00f8de,19,2f884657-ffbd-438a-a782-eb29a4674bc7,static,B,T5
+91f561bc78d1d41b,19,5fcbed3c-a399-441a-8d53-c71ca54e36ce,interactive,A,T6
+94e37246dc7967a5,19,2f884657-ffbd-438a-a782-eb29a4674bc7,static,B,T2
+aa424d6349f23a7f,19,5fcbed3c-a399-441a-8d53-c71ca54e36ce,interactive,A,T5
+ce8950f19327d6d7,19,2f884657-ffbd-438a-a782-eb29a4674bc7,static,B,T3
+d935482ee9fca95d,19,5fcbed3c-a399-441a-8d53-c71ca54e36ce,interactive,A,T3
+f1a05b50ba107e6a,19,2f884657-ffbd-438a-a782-eb29a4674bc7,static,B,T1
+f4030106f64dc9dc,19,5fcbed3c-a399-441a-8d53-c71ca54e36ce,interactive,A,T1

@@ -958,6 +958,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--browser", help="path to Chrome, Chromium or Edge, for Figure 1")
     parser.add_argument("--no-browser", action="store_true", help="keep Figure 1 as it is")
     parser.add_argument("--versions-only", action="store_true", help="Figure 1 alone; no data")
+    parser.add_argument(
+        "--about", type=Path, help="the release's About-you counts, used without participants.csv"
+    )
     args = parser.parse_args(argv)
 
     if not args.versions_only:
@@ -971,6 +974,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.significance or args.derived / "significance.txt",
                 args.rules,
                 sig.LABELS,
+                args.about,
             )
             files = build(inputs, sig, pdesc, pnum, args.numbers.read_text(encoding="utf-8"))
         except (

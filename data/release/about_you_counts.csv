@@ -1,0 +1,47 @@
+code,question,statistic,answers,value,note
+,(About you),participants,,24,people who reached About you
+A1,pointer,answered,,24,only the total: no split leaves five or more in every group
+B1,age,answered,,24,age in years: median and range
+B1,age,median,,21,
+B1,age,min,,18,
+B1,age,max,,27,
+B2,role,answered,,24,only the total: no split leaves five or more in every group
+B3,field,answered,,24,
+B3,field,count,"Computer science, math, or statistics",7,
+B3,field,count,"Natural or physical sciences (e.g., biology, chemistry, physics)",5,
+B3,field,count,"Health or life sciences (e.g., kinesiology, public health, pre-med)",5,
+B3,field,count,"Social sciences (e.g., economics, psychology, politics) | Humanities or arts | Other | Prefer not to say",7,
+C1,read_charts,answered,,24,
+C1,read_charts,count,Rarely or never | A few times a year | About monthly,9,
+C1,read_charts,count,About weekly,8,
+C1,read_charts,count,Daily or almost daily,7,
+C2,make_charts,answered,,24,
+C2,make_charts,count,Never | A few times ever | A few times a year,10,
+C2,make_charts,count,About monthly,6,
+C2,make_charts,count,About weekly or more,8,
+C3,stats_course,answered,,24,only the total: no split leaves five or more in every group
+C4,tools: Tableau,answered,,24,
+C4,tools: Tableau,count,Never heard of it,17,
+C4,tools: Tableau,count,"Heard of it, never used | Used a few times | Use regularly",7,
+C4,tools: Plotly or Plotly Dash,answered,,24,
+C4,tools: Plotly or Plotly Dash,count,Never heard of it,19,
+C4,tools: Plotly or Plotly Dash,count,"Heard of it, never used | Used a few times | Use regularly",5,
+C4,tools: Microsoft Excel or Google Sheets charts,answered,,24,
+C4,tools: Microsoft Excel or Google Sheets charts,count,"Never heard of it | Heard of it, never used | Used a few times",9,
+C4,tools: Microsoft Excel or Google Sheets charts,count,Use regularly,15,
+C4,tools: Power BI,answered,,24,
+C4,tools: Power BI,count,Never heard of it,19,
+C4,tools: Power BI,count,"Heard of it, never used | Used a few times | Use regularly",5,
+C4,tools: Our World in Data charts,answered,,24,only the total: no split leaves five or more in every group
+D1,topic_familiarity,answered,,24,
+D1,topic_familiarity,count,1 — Not at all familiar,15,
+D1,topic_familiarity,count,2 — Slightly familiar | 3 — Somewhat familiar | 4 — Very familiar | 5 — Extremely familiar,9,
+D2,health_background,answered,,24,
+D2,health_background,count,Yes,5,
+D2,health_background,count,No,19,
+E1,heard_details,answered,,24,
+E1,heard_details,count,Yes,1,"every answer, under five or not (section 6.2: E1)"
+E1,heard_details,count,No,23,"every answer, under five or not (section 6.2: E1)"
+E1,heard_details,count,Not sure,0,"every answer, under five or not (section 6.2: E1)"
+E2,confusing,written,,23,the text itself is never released
+E3,feedback,written,,22,the text itself is never released
