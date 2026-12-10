@@ -14,6 +14,8 @@
 % the figures: pgfplots, drawn from coordinates that scripts/paper_figures.py writes
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
+% and Appendix B's diagram of the code, drawn with TikZ (which pgfplots loads)
+\usetikzlibrary{arrows.meta, backgrounds, calc, fit, positioning}
 
 % let a long URL (the repository's) break after a hyphen as well as a slash
 \makeatletter
@@ -66,9 +68,13 @@ Data visualization dashboards are often assumed to help people reason about data
 
 Dashboards have moved from specialized analyst tools into everyday decision making. Clinicians use them to monitor patient safety and to guide medication and test ordering~\cite{murphy2021,xie2022}, HR teams use them to support workforce decisions~\cite{marler2017}, and journalists use them to report election results~\cite{cai2024,alieva2023}. However, the way a dashboard is designed shapes what its users conclude. During the COVID-19 pandemic, the way forecasts were drawn shaped how people perceived risk~\cite{padilla2022}. Plotting the same death counts on a logarithmic scale rather than a linear one changed what people understood and even which policies they supported~\cite{romano2020}. The same data presented through different design choices resulted in different conclusions.
 
-Interactivity is one of the most common design choices. Filtering, sorting, zooming, and details on demand are meant to let users actively explore data rather than passively consume it, allowing them to reason better~\cite{yi2007,dimara2019}. However, interaction has costs of its own~\cite{lam2008}, and making interpretation feel easier is not the same as making it more accurate. This raises a serious question: when users are given interactive tools, do they actually interpret the data more accurately, or do they only feel like they do? My earlier mini-project hinted at exactly this~\cite{rebollar2026mini}: across \stat{mini/n} participants, each using either a static or an interactive dashboard, the interactive users reported a much lower load and answered about as accurately, but took longer.
+Interactivity is one of the most common design choices.
+Dashboards in practice differ in how much interaction they offer~\cite{sarikaya2019}.
+Filtering, sorting, zooming, and details on demand are meant to let users actively explore data rather than passively consume it, allowing them to reason better~\cite{yi2007,dimara2019}. However, interaction has costs of its own~\cite{lam2008}, and making interpretation feel easier is not the same as making it more accurate. This raises a serious question: when users are given interactive tools, do they actually interpret the data more accurately, or do they only feel like they do? My earlier mini-project hinted at exactly this~\cite{rebollar2026mini}: across \stat{mini/n} participants, each using either a static or an interactive dashboard, the interactive users reported a much lower load and answered about as accurately, but took longer.
 
-My senior comprehensive project tests that pattern with a stronger design. Participants answered questions about WHO/UNICEF childhood vaccination coverage with two versions of the same charts: a static version, and an interactive one with tooltips and controls. The two versions are visually identical in every respect, so any difference between them can be attributed to interactivity rather than to design. \stat{main/n} participants answered \stat{design/items} questions with each version, on \stat{design/charttypes} chart types and parallel question sets so no participant answered the same question twice. The first research question from my proposal, split into three, guides the study, while the other two, on change indicators and on platforms, were set aside (Section~\ref{sec:design}):
+My senior comprehensive project tests that pattern with a stronger design. Participants answered questions about WHO/UNICEF childhood vaccination coverage with two versions of the same charts: a static version, and an interactive one with tooltips and controls.
+This data is worth reading correctly: WHO and UNICEF estimate it every year, country by country, as an independent assessment of how well each national immunization system performs~\cite{burton2009}, and Our World in Data publishes it as interactive charts that anyone can explore~\cite{owid2026vaccination}.
+The two versions are visually identical in every respect, so any difference between them can be attributed to interactivity rather than to design. \stat{main/n} participants answered \stat{design/items} questions with each version, on \stat{design/charttypes} chart types and parallel question sets so no participant answered the same question twice. The first research question from my proposal, split into three, guides the study, while the other two, on change indicators and on platforms, were set aside (Section~\ref{sec:design}):
 \begin{itemize}
     \item \textbf{RQ1 (accuracy).} Does interactivity improve the accuracy of interpretations relative to a visually identical static chart?
     \item \textbf{RQ2 (reasoning depth).} Does interactivity change how people reason, in the evidence they cite and the countries they compare, independently of whether they answer correctly?
@@ -114,7 +120,7 @@ The literature this project draws on falls into five connected areas, with a sma
 
 \textbf{Accessibility.} Srinivasan et al.\ argue that dashboards designed for sighted users lock blind and low-vision users out of data analysis, and that accessibility isn't an add-on but must be built in from the start~\cite{srinivasan2023}. The W3C's guidelines set standards for color contrast, keyboard navigation, and text alternatives for visuals~\cite{w3cwai}. Full screen-reader support was beyond the scope of this project, but the study's charts meet the guidelines' contrast standards and have keyboard navigation support (Section~\ref{sec:apparatus}).
 
-\textbf{Evaluating interpretability.} Lam et al.\ map the scenarios in which visualizations are evaluated, from measuring users' performance to studying their experience~\cite{lam2012}. Amar, Eagan, and Stasko provide a taxonomy of low-level analytic tasks, such as retrieving a value, finding an extreme, or sorting~\cite{amar2005}, which I modeled this study's tasks after. North, Chang et al., and Saraiya et al.\ push further, arguing that insight, not accuracy alone, is the measure of a visualization's effectiveness~\cite{north2006,chang2009,saraiya2006}, and Carpendale surveys the trade-offs among evaluation methods~\cite{carpendale2008}. Taken together, good evaluation needs more than accuracy, so the study pairs scored answers with participants' own ratings of effort and preference alongside an analysis of the reasoning in their written responses.
+\textbf{Evaluating interpretability.} Lam et al.\ map the scenarios in which visualizations are evaluated, from measuring users' performance to studying their experience~\cite{lam2012}. Amar, Eagan, and Stasko provide a taxonomy of low-level analytic tasks, such as retrieving a value, finding an extreme, or sorting~\cite{amar2005}, which I modeled this study's tasks after. Cleveland and McGill showed that how accurately people read a value depends on how it is encoded, most accurately as a position along a common scale and least as a shade~\cite{cleveland1984}, which is why the study's questions require larger differences on color scales than on axes (Section~\ref{sec:tasks}). North, Chang et al., and Saraiya et al.\ push further, arguing that insight, not accuracy alone, is the measure of a visualization's effectiveness~\cite{north2006,chang2009,saraiya2006}, and Carpendale surveys the trade-offs among evaluation methods~\cite{carpendale2008}. Taken together, good evaluation needs more than accuracy, so the study pairs scored answers with participants' own ratings of effort and preference alongside an analysis of the reasoning in their written responses.
 
 \textbf{Direct comparisons.} Studies that compare static and dynamic displays directly warn against mistaking preference for performance, but they usually compare different designs as well. Robertson et al.\ compared trend animation with two static displays and found that participants enjoyed the animation, but it was the least effective for analysis, while static small multiples (a grid of small charts, one per country) were more accurate than the animation~\cite{robertson2008}. On the other hand, Perin et al.\ found the opposite for a technique built around interaction: on the hardest task with many time series, a horizon graph that users could pan and zoom was more often correct than static charts~\cite{perin2013}. Additionally, interactivity only helps if users find it. Blascheck et al.\ observed how members of the public discover what an interactive visualization can do, and argue that its functions need to be made easier to discover~\cite{blascheck2019}. My study differs from these by holding the design of the chart itself constant, so only its interactivity varies.
 
@@ -173,7 +179,7 @@ Each participant answered \stat{design/items} scored questions with each version
     \item \textbf{Q6} (line chart, \stat{design/entities/T6} countries): Roughly when one named country's coverage first passed another's after \stat{design/askedfrom}.
 \end{itemize}
 
-Q2 to Q6 offer \stat{design/options} answer options each, and Q6's options are year ranges. Because static users cannot hover to see exact values, every answer was also checked against the data to make sure it could be read by eye. No answer depends on a difference smaller than \stat{design/floor/position} percentage points of coverage on a chart's axis, or \stat{design/floor/colour} on the heatmap's and map's color scales, where small differences are harder to see. No two scatter-plot dots are closer than \stat{design/floor/dots} points, so none hides another. A control can therefore make a question easier to answer, but no question requires one.
+Q2 to Q6 offer \stat{design/options} answer options each, and Q6's options are year ranges. Because static users cannot hover to see exact values, every answer was also checked against the data to make sure it could be read by eye. No answer depends on a difference smaller than \stat{design/floor/position} percentage points of coverage on a chart's axis, or \stat{design/floor/colour} on the heatmap's and map's color scales, where small differences are harder to see~\cite{cleveland1984}. No two scatter-plot dots are closer than \stat{design/floor/dots} points, so none hides another. A control can therefore make a question easier to answer, but no question requires one.
 
 Q1 differs from the rest in two ways. First, it is the only free response question, and the only one that asks for an interpretation of a time series rather than a value or a relation. Second, in the interactive version it carried \stat{design/extracontrols} controls that aren't needed by the question: a coverage range, a reordering of the country buttons, region filters, and switches for the points and name tags. These test whether giving users more controls than a question needs makes it harder. However, on Q1, interactivity and the extra controls cannot be told apart, so if participants did better or worse with the interactive version, there's no way to tell which of the two caused it.
 
@@ -437,7 +443,7 @@ A future study should implement the following changes that for time constraints 
 
 \section*{Use of AI Tools}
 
-Claude, Anthropic's AI model, was used through Claude Code to assist with writing and testing the study's software and code under certain constraints that the repository records, but not without review and approval. Claude Opus 5.5 helped with the thought process and drafted the grading rubrics, both the Q1 rubric's and the justifications', while I reviewed and finalized them. I used Claude as a writing assistant throughout this paper. It helped me choose the main topics and themes, brainstorm ideas, decide which points to include, and organize the paper's structure. It also wrote first drafts of sections, which I then revised and built on. Claude also found ten additional references added after the proposal which were reviewed. The questions, the analysis, the grading, and the conclusions are mine.
+Claude, Anthropic's AI model, was used through Claude Code to assist with writing and testing the study's software and code under certain constraints that the repository records, but not without review and approval. Claude Opus 5.5 helped with the thought process and drafted the grading rubrics, both the Q1 rubric's and the justifications', while I reviewed and finalized them. I used Claude as a writing assistant throughout this paper. It helped me choose the main topics and themes, brainstorm ideas, decide which points to include, and organize the paper's structure. It also wrote first drafts of sections, which I then revised and built on. Claude also found eleven additional references added after the proposal which were reviewed. The questions, the analysis, the grading, and the conclusions are mine.
 
 \printbibliography
 
@@ -455,6 +461,14 @@ All of the study's code is public at
 \url{https://github.com/EduardoRebollar/Interactivity-and-Interpretability-in-Data-Visualization-Dashboards}
 \end{center}
 Running it requires Python \stat{software/python} or later and uv (\url{https://docs.astral.sh/uv/}), a package manager that installs the exact version of every package recorded in \path{uv.lock}. These include Dash \stat{software/dash}, Plotly \stat{software/plotly}, pandas \stat{software/pandas}, pyarrow \stat{software/pyarrow}, psycopg \stat{software/psycopg}, pytest \stat{software/pytest}, and Ruff \stat{software/ruff}. NumPy and SciPy are locked to a separate version for each Python release.
+
+uv's own installer sets it up. These commands install the version I used:
+\begin{lstlisting}[language=bash]
+# macOS and Linux
+curl -LsSf https://astral.sh/uv/0.12.11/install.sh | sh
+# Windows, in PowerShell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/0.12.11/install.ps1 | iex"
+\end{lstlisting}
 
 \paragraph{The study application.} From the repository's root folder, three commands install the environment, start the study, and run the test suite:
 \begin{lstlisting}[language=bash]
@@ -497,7 +511,87 @@ The confirmatory script ran once on this study's data, on November 11, 2026, and
 \section{Code Architecture Overview}
 \label{app:architecture}
 
-The repository holds four things: the study application that participants used, the offline analysis code, which is never deployed with the application, the scripts that run each step, and this paper. Data moves through them in one direction, in four stages:
+The repository holds four things: the study application that participants used, the offline analysis code, which is never deployed with the application, the scripts that run each step, and this paper. Data moves through them in one direction, in four stages (Figure~\ref{fig:architecture}):
+
+\begin{figure}[ht]
+    \centering
+    % A file: its name, then what it does. Courier is wide, so a column fits the longest name,
+    % export_deploy_data.py, and no wider.
+    \newcommand{\archfile}[2]{\texttt{#1}\\\textcolor{mutedcolour}{#2}}
+    \newcommand{\archhead}[2]{{\small\bfseries #1\par}\textcolor{mutedcolour}{#2}}
+    \begin{tikzpicture}[
+        font=\scriptsize,
+        % ragged lines this narrow read better whole than hyphenated
+        every node/.style={inner sep=0pt, execute at begin node={\hyphenpenalty=10000}},
+        head/.style={anchor=north, align=left, text width=3.33cm},
+        file/.style={draw=mutedcolour!70, fill=white, rounded corners=1.5pt, align=left,
+            text width=3.15cm, inner sep=2.5pt},
+        stage/.style={draw=mutedcolour!45, fill=mutedcolour!7, rounded corners=3pt,
+            inner sep=6.5pt},
+        flow/.style={-{Stealth[length=3.5pt, width=3pt]}, line width=0.5pt, inkcolour},
+        next/.style={below=9pt of #1},
+    ]
+        % the four stages' headings, one column each
+        \node[head] (h1) at (1.9, 0) {\archhead{Data}{\texttt{scripts/} and \texttt{src/data.py}; made once, before the study, and not to be run again}};
+        \node[head] (h2) at (6.38, 0) {\archhead{The application}{\texttt{src/}, deployed with \texttt{coverage.csv}: what participants used}};
+        \node[head] (h3) at (10.86, 0) {\archhead{Scoring}{\texttt{analysis/}; never deployed, since it holds the answer key; run by \texttt{score\_study.py} and \texttt{code\_justifications.py}}};
+        \node[head] (h4) at (15.34, 0) {\archhead{Inference and the paper}{\texttt{notebooks/}, \texttt{scripts/} and \texttt{paper/}, run offline, after the study}};
+        % every column's files start at one height, under the tallest heading
+        \path let \p1 = (h1.south), \p2 = (h2.south), \p3 = (h3.south), \p4 = (h4.south),
+            \n1 = {min(\y1, \y2, \y3, \y4)} in (0, \n1) coordinate (top);
+
+        \node[file, anchor=north] (a1) at ($(h1 |- top) + (0, -7pt)$) {\archfile{download\_data.py}{fetches the WHO/UNICEF estimates from Our World in Data}};
+        \node[file, next=a1] (a2) {\archfile{data.py}{cleans them into a complete grid, where a value never reported stays missing}};
+        \node[file, next=a2] (a3) {\archfile{export\_deploy\_data.py}{writes that grid as one CSV file}};
+        \node[file, next=a3, draw=inkcolour, line width=0.8pt] (a4) {\archfile{coverage.csv}{in \texttt{data/deploy/}, committed: the data participants saw}};
+
+        \node[file, anchor=north] (b1) at ($(h2 |- top) + (0, -7pt)$) {\archfile{runtime\_data.py}{reads \texttt{coverage.csv} with Python's standard library alone}};
+        \node[file, next=b1] (b2) {\archfile{figures.py}{one builder per chart type, none of which knows the version; \texttt{graph\_config} is the only switch between the versions}};
+        \node[file, next=b2] (b3) {\texttt{layout.py}, \texttt{flow.py},\\\archfile{tasks.py}{the screens and controls, the session's order, and the questions without their answers}};
+        \node[file, next=b3] (b4) {\archfile{app.py}{the callbacks: they time each question in the browser and keep a double click from counting twice}};
+        \node[file, next=b4] (b5) {\archfile{logging.py}{writes every event to Postgres (to files when run locally), holding events in the browser while the database is down}};
+
+        \node[file, anchor=north] (c1) at ($(h3 |- top) + (0, -7pt)$) {\archfile{reshape.py}{turns the events into tables: one row per answer, per half, and per participant}};
+        \node[file, next=c1] (c2) {\archfile{exclusions.py}{marks the rows the exclusion rules remove, and deletes none}};
+        \node[file, next=c2] (c3) {\archfile{coding.py}{writes the blind grading sheets and reads the graded ones back in}};
+        \node[file, below=16pt of c3] (c4) {\archfile{keys.py}{derives each answer from \texttt{coverage.csv}, and rejects a question that a participant without hover could misread}};
+
+        \node[file, anchor=north] (d1) at ($(h4 |- top) + (0, -7pt)$) {\archfile{significance.py}{the main tests, run once only}};
+        \node[file, next=d1] (d2) {\archfile{paper\_descriptives.py}{the descriptive statistics; it runs no test}};
+        \node[file, next=d2] (d3) {\archfile{paper\_numbers.py}{every number in the paper, into \texttt{numbers.tex}}};
+        \node[file, next=d3] (d4) {\archfile{paper\_figures.py}{the tables and figures, which cite the same numbers}};
+        \node[file, next=d4] (d5) {\archfile{main.tex}{the paper, which reads each number through \texttt{\textbackslash stat}}};
+
+        % within a stage
+        \foreach \from/\to in {a1/a2, a2/a3, a3/a4, b1/b2, b2/b3, b3/b4, b4/b5, c1/c2, c2/c3, d2/d3, d3/d4, d4/d5}
+            \draw[flow] (\from) -- (\to);
+        \draw[flow] (d1.east) -- ++(4pt, 0) |- (d3.east);
+
+        % the stages, framed to one height
+        \path let \p1 = (a4.south), \p2 = (b5.south), \p3 = (c4.south), \p4 = (d5.south),
+            \n1 = {min(\y1, \y2, \y3, \y4)} in (0, \n1) coordinate (low);
+        \begin{scope}[on background layer]
+            \node[stage, fit=(h1) (a1) (h1.west |- low) (h1.east |- low)] (f1) {};
+            \node[stage, fit=(h2) (b1) (h2.west |- low) (h2.east |- low)] (f2) {};
+            \node[stage, fit=(h3) (c1) (h3.west |- low) (h3.east |- low)] (f3) {};
+            \node[stage, fit=(h4) (d1) (h4.west |- low) (h4.east |- low)] (f4) {};
+        \end{scope}
+        \foreach \from/\to in {f1/f2, f2/f3, f3/f4}
+            \draw[flow, line width=0.9pt] (\from.east) -- (\to.west);
+
+        % the answer key reads the participants' data, through the application's own loader
+        \coordinate (route) at ($(low) + (0, -17pt)$);
+        \coordinate (r1) at (a4.south |- route);
+        \coordinate (r2) at (c4.south |- route);
+        \draw[flow, dashed] (a4.south) -- (r1) -- (r2) -- (c4.south);
+        \node[anchor=north, text=mutedcolour] at ($(r1)!0.5!(r2) + (0, -3pt)$)
+            {the same file, read the same way, for the answer keys};
+    \end{tikzpicture}
+    \caption{
+        How the code is organized. Data moves left to right through four stages, and the boxes inside each stage are its files. The application, with the data file it reads, is what was deployed. Scoring is never deployed, because it holds the answer key, which must never reach the server participants used. The dashed arrow is \texttt{keys.py} reading \texttt{coverage.csv} through the application's own loader, so each answer is derived from exactly the data participants saw.
+    }
+    \label{fig:architecture}
+\end{figure}
 
 \begin{enumerate}
     \item \textbf{Data.} First, \path{scripts/download_data.py} fetches the WHO/UNICEF estimates from Our World in Data. Then \path{src/data.py} cleans them into a complete grid of every country or aggregate, year, and vaccine, where a value that was never reported stays missing rather than being filled in. Finally, \path{scripts/export_deploy_data.py} writes the result to \path{data/deploy/coverage.csv}, the file committed to the repository.

@@ -19,6 +19,8 @@
 *.log
 *.out
 *.xml
+# what an editor leaves when it cannot save one of them (two were committed by mistake, e02fe98)
+*-SAVE-ERROR
 
 # Participant quotes and anything else not yet cleared for the public paper. Also in the
 # repository's own .gitignore.

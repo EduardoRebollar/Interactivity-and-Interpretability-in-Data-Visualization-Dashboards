@@ -54,7 +54,15 @@ file.
 ## Local setup
 
 Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/), which installs the exact versions
-recorded in `uv.lock`. From the repository's root:
+recorded in `uv.lock`. uv's own installer sets it up; these commands install 0.12.11, the version
+the study used:
+
+```bash
+curl -LsSf https://astral.sh/uv/0.12.11/install.sh | sh                                    # macOS, Linux
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/0.12.11/install.ps1 | iex"  # Windows
+```
+
+From the repository's root:
 
 ```bash
 uv sync                     # install the locked environment
