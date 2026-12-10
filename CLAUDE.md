@@ -1234,10 +1234,9 @@ context cheap and the reports as long as they need to be.
   the paper" (Appendix A), and its Status, "How the study was run" and Deployment sections are in
   the past tense. The README's release commands were re-run: every printed number, table and
   figure but Figure 1 comes out as in `paper/`. 1635 tests pass, 1 skipped. `docs/` is unchanged.
-- **Now: submitting the paper.** Eduardo has rewritten every section but Appendices A and B, which
-  are still marked Claude drafts. The `\todo` and `\unverified` markers are gone. Open, as of
-  2026-12-10:
-  - Appendices A and B: rewrite, or take the markers out once read.
+- **Now: submitting the paper.** Eduardo has rewritten every section, Appendices A and B last
+  (2026-12-10), so no `CLAUDE DRAFT` marker is left. The `\todo` and `\unverified` markers are
+  gone too. Open, as of 2026-12-10:
   - The paper against the repo (Eduardo's call; raised 2026-12-10):
     - The AI-use statement says Claude drafted the rubrics. `docs/grading-rules.md` §1 item 4
       and the release README say Claude drafted every code.

@@ -4,11 +4,7 @@
 %
 % Every number is written as \stat with a key defined in numbers.tex, which
 % scripts/paper_numbers.py generates; an undefined key stops the build. paper/outline.md gives each paragraph's claim, its keys and how
-% strong it can be. Passages drafted by Claude sit between "% BEGIN CLAUDE DRAFT" and
-% "% END CLAUDE DRAFT", for Eduardo to rewrite and disclose. \todo{} marks what Eduardo supplies.
-% On 2026-12-05, at Eduardo's request, Claude revised every draft toward his own prose (his proposal
-% and ethics paper, in sources/): first person, American spelling. The drafts are still Claude's
-% text, keep their markers, and the Use of AI Tools statement says so.
+% strong it can be.
 
 \documentclass[10pt,twocolumn]{article}
 
@@ -451,25 +447,26 @@ Claude, Anthropic's AI model, was used through Claude Code to assist with writin
 
 \onecolumn
 
-% BEGIN CLAUDE DRAFT: Appendix A
 \section{Replication Instructions}
 \label{app:replication}
 
-The code is public at
+All of the study's code is public at
 \begin{center}
 \url{https://github.com/EduardoRebollar/Interactivity-and-Interpretability-in-Data-Visualization-Dashboards}
 \end{center}
-It needs Python \stat{software/python} or later and uv (\url{https://docs.astral.sh/uv/}), which installs the exact versions recorded in \path{uv.lock}: among them Dash \stat{software/dash}, Plotly \stat{software/plotly}, pandas \stat{software/pandas}, pyarrow \stat{software/pyarrow}, psycopg \stat{software/psycopg}, pytest \stat{software/pytest} and Ruff \stat{software/ruff}. NumPy and SciPy are locked to a version for each Python release.
+Running it requires Python \stat{software/python} or later and uv (\url{https://docs.astral.sh/uv/}), a package manager that installs the exact version of every package recorded in \path{uv.lock}. These include Dash \stat{software/dash}, Plotly \stat{software/plotly}, pandas \stat{software/pandas}, pyarrow \stat{software/pyarrow}, psycopg \stat{software/psycopg}, pytest \stat{software/pytest}, and Ruff \stat{software/ruff}. NumPy and SciPy are locked to a separate version for each Python release.
 
-\paragraph{The study application.} From the repository's root:
+\paragraph{The study application.} From the repository's root folder, three commands install the environment, start the study, and run the test suite:
 \begin{lstlisting}[language=bash]
 uv sync                     # install the locked environment
 uv run python -m src.app    # the study at http://127.0.0.1:8050
 uv run pytest               # the test suite
 \end{lstlisting}
-The application reads \path{data/deploy/coverage.csv}, which is committed to the repository: it is the data participants saw, the WHO/UNICEF estimates as Our World in Data served them on September 8, 2026~\cite{owid2026vaccination}. Our World in Data now serves a later release in which some values differ, so the scripts that made the file (\path{scripts/download_data.py}, \path{src/data.py} and \path{scripts/export_deploy_data.py}) should not be run: they would replace it, and with it the charts and the answer keys. Without the download, the tests that check the cleaning against it are skipped. Run locally, without a database, the application logs to files under \path{data/study_logs/} and serves \url{http://127.0.0.1:8050/preview}, which shows any question of either form in either version and records nothing. Which version a session gets follows from the participant ID, so entering different IDs reaches every order.
+The application reads \path{data/deploy/coverage.csv}, which is committed to the repository. This file holds the exact data participants saw: the WHO/UNICEF estimates as Our World in Data served them on September 8, 2026~\cite{owid2026vaccination}. Since then, Our World in Data has published a later release in which some values differ. For that reason, the scripts that originally created the file (\path{scripts/download_data.py}, \path{src/data.py}, and \path{scripts/export_deploy_data.py}) should not be run, because they would overwrite it and change the charts and the answer keys along with it. Without the downloaded data, the tests that check the cleaning step against it are skipped.
 
-\paragraph{The analysis.} The study's de-identified data is in \path{data/release/} (Ethical Considerations). Without a database, it regenerates every number and table in this paper, and every figure but Figure~\ref{fig:versions}:
+When run locally without a database, the application writes its logs to files under \path{data/study_logs/}. It also serves a preview page at \url{http://127.0.0.1:8050/preview}, which shows any question from either form in either version and records nothing. The version a session gets depends on the participant ID, so trying different IDs reaches every order.
+
+\paragraph{The analysis.} The study's de-identified data is in \path{data/release/} (Section~\ref{sec:ethics}). Even without a database, the following two commands regenerate every number and table in this paper, and every figure except Figure~\ref{fig:versions}:
 \begin{lstlisting}[language=bash]
 uv run python scripts/paper_numbers.py --derived data/release/derived \
     --coding data/release/coding --about data/release/about_you_counts.csv --out numbers.tex
@@ -477,7 +474,9 @@ uv run python scripts/paper_figures.py --derived data/release/derived \
     --coding data/release/coding --about data/release/about_you_counts.csv \
     --numbers numbers.tex --out paper-out --no-browser
 \end{lstlisting}
-The release does not say which participant had heard about the study beforehand, so the descriptives of accuracy without them cannot be recomputed from it. However, the estimate, interval, and $p$-value this paper reports for that analysis come from the confirmatory run's output, which the release includes. The full pipeline needs the database of study events, or a CSV exported from it, and ran in this order:
+There is one exception. The release does not say which participant had heard about the study beforehand, so the descriptive results for accuracy without that participant cannot be recomputed from it. However, the estimate, interval, and $p$-value this paper reports for that analysis come from the output of the confirmatory run, which the release does include.
+
+The full pipeline needs the database of study events, or a CSV file exported from it. I ran it in this order:
 \begin{lstlisting}[language=bash]
 uv run python scripts/score_study.py                        # score; mark the exclusions
 uv run python scripts/code_justifications.py rubric-sheets  # blind sheets for Q1 ...
@@ -491,25 +490,22 @@ uv run python scripts/paper_descriptives.py                 # the exploratory de
 uv run python scripts/paper_numbers.py                      # paper/numbers.tex
 uv run python scripts/paper_figures.py                      # paper/tables/ and paper/figures/
 \end{lstlisting}
-The confirmatory script ran once on this study's data, on November 11, 2026, and is not to be run on it again; \texttt{notebooks/significance.py --simulate} shows its output on made-up data. Each later step checks itself against that run and refuses to write if it disagrees. Figure~\ref{fig:versions} needs no study data, only Chrome or Edge: \texttt{scripts/paper\_figures.py --versions-only} draws it from the application's own screen code.
+The confirmatory script ran once on this study's data, on November 11, 2026, and should not be run on it again. To see what its output looks like, \texttt{notebooks/significance.py --simulate} runs it on made up data. Every later step checks itself against that one run and refuses to write anything if the two disagree. Figure~\ref{fig:versions} needs no study data, only Chrome or Edge, because \texttt{scripts/paper\_figures.py --versions-only} draws it directly from the application's own screen code.
 
-\paragraph{The paper.} \path{paper/main.tex} builds with \texttt{latexmk -pdf main} from \path{paper/}, or on Overleaf, using the template's \path{oxycomps.sty}, biblatex with Biber, and pgfplots for the figures.
-% END CLAUDE DRAFT
+\paragraph{The paper.} The paper itself, \path{paper/main.tex}, builds with \texttt{latexmk -pdf main} from the \path{paper/} folder, or on Overleaf. It uses the template's \path{oxycomps.sty}, biblatex with Biber, and pgfplots for the figures.
 
-% BEGIN CLAUDE DRAFT: Appendix B
 \section{Code Architecture Overview}
 \label{app:architecture}
 
-The repository has four parts: the study application, which participants used; the offline analysis, which never ships with it; the scripts that run each step; and this paper. Data moves through them in one direction:
+The repository holds four things: the study application that participants used, the offline analysis code, which is never deployed with the application, the scripts that run each step, and this paper. Data moves through them in one direction, in four stages:
 
 \begin{enumerate}
-    \item \textbf{Data.} \path{scripts/download_data.py} fetches the WHO/UNICEF estimates from Our World in Data. \path{src/data.py} cleans them into a complete grid of entity, year and vaccine, in which a value that was never reported stays missing, and \path{scripts/export_deploy_data.py} writes the committed \path{data/deploy/coverage.csv}.
-    \item \textbf{The application} (\path{src/}). \path{runtime_data.py} reads that file with the standard library alone, so the deployed bundle carries no pandas. \path{figures.py} has one builder per chart type. No builder knows the version: the one switch between static and interactive is \texttt{graph\_config(interactive)}, which sets whether the browser draws the figure as an inert image, and a test checks that both versions produce identical figures for every question. \path{layout.py} draws the screens and the controls under each chart, \path{flow.py} is the session's sequence of stages, and \path{tasks.py} holds the questions without their answers, since it is sent to the browser. \path{app.py} holds the callbacks, times each question in the browser, and guards Submit against double clicks. \path{logging.py} writes every event to Postgres, retrying through outages and keeping a copy in the browser until the database answers.
-    \item \textbf{Scoring} (\path{analysis/}, never deployed). \path{keys.py} derives each answer from the data by the rule the question states, checks it against the protocol, and refuses a question whose answer a user without hover could misread. \path{reshape.py} turns events into one row per answer, per half and per participant. \path{exclusions.py} applies the exclusion rules fixed before collection, marking rows rather than dropping them, and \path{coding.py} writes and reads the blind coding sheets.
-    \item \textbf{Inference and the paper.} \path{notebooks/significance.py} holds the confirmatory plan and ran once. \path{scripts/paper_descriptives.py} computes the exploratory descriptives, never a test. \path{scripts/paper_numbers.py} writes every number in this paper into \path{paper/numbers.tex}, which the paper reads through \texttt{\textbackslash stat}, and \path{scripts/paper_figures.py} writes its tables, which cite those numbers, and its figures, drawn by pgfplots from the same sources.
+    \item \textbf{Data.} First, \path{scripts/download_data.py} fetches the WHO/UNICEF estimates from Our World in Data. Then \path{src/data.py} cleans them into a complete grid of every country or aggregate, year, and vaccine, where a value that was never reported stays missing rather than being filled in. Finally, \path{scripts/export_deploy_data.py} writes the result to \path{data/deploy/coverage.csv}, the file committed to the repository.
+    \item \textbf{The application} (\path{src/}). \path{runtime_data.py} reads that file using only Python's standard library, so the deployed application doesn't need pandas. \path{figures.py} has one function that builds each chart type, and none of these functions knows which version it is drawing. The only switch between the static and interactive versions is \texttt{graph\_config(interactive)}, which sets whether the browser draws the figure as an image that responds to nothing. A test checks that both versions produce identical figures for every question. \path{layout.py} draws the screens and the controls under each chart, \path{flow.py} defines the order of the session's stages, and \path{tasks.py} holds the questions without their answers, since that file is sent to the browser. \path{app.py} holds the callbacks, the functions Dash runs when a participant does something: they time each question in the browser and keep a double click on Submit from counting twice. Lastly, \path{logging.py} writes every event to a Postgres database. If the database goes down, it keeps retrying and holds a copy of each event in the browser until the database responds.
+    \item \textbf{Scoring} (\path{analysis/}, which is never deployed). \path{keys.py} derives each question's answer from the data using the rule the question states, checks it against the study protocol, and rejects any question whose answer a participant without hover could misread. \path{reshape.py} turns the logged events into tables at three levels: one row per answer, per half, and per participant. \path{exclusions.py} applies the exclusion rules fixed before collection, marking excluded rows instead of deleting them, and \path{coding.py} writes the blind grading sheets and reads the graded ones back in.
+    \item \textbf{Inference and the paper.} \path{notebooks/significance.py} holds the confirmatory test plan and was run only once. \path{scripts/paper_descriptives.py} computes the secondary descriptive statistics but never runs a test. \path{scripts/paper_numbers.py} writes every number in this paper into \path{paper/numbers.tex}, which the paper reads through the \texttt{\textbackslash stat} command. Lastly, \path{scripts/paper_figures.py} writes the paper's tables, which cite those same numbers, and its figures, which pgfplots draws from the same sources.
 \end{enumerate}
 
-\paragraph{Extending it.} A new question starts in \path{docs/study-design.md}, then \path{src/tasks.py}; \path{analysis/keys.py} derives its answer and refuses it if it fails the acceptance rule. A new chart type is one more builder in \path{src/figures.py}, and the test of identical figures covers it at once. A new control needs its event in \path{src/logging.py} and a column in \path{analysis/reshape.py}, since the logs are the study's data. \path{CLAUDE.md} records the project's constraints, and \path{docs/visual-spec.md} its visual decisions.
-% END CLAUDE DRAFT
+\paragraph{Extending it.} To add a new question, start by describing it in \path{docs/study-design.md} and then add it to \path{src/tasks.py}. From there, \path{analysis/keys.py} derives its answer and rejects the question if a participant without hover could misread it. A new chart type takes one more builder function in \path{src/figures.py}, and the existing test of identical figures covers it automatically. A new control needs its own event in \path{src/logging.py} and a column in \path{analysis/reshape.py}, since the logs are the study's data. Finally, \path{CLAUDE.md}, the instructions file that Claude Code reads, records the project's constraints, and \path{docs/visual-spec.md} records its visual design decisions.
 
 \end{document}

@@ -1276,11 +1276,11 @@ def test_main_tex_names_the_items_q1_to_q6_outside_its_keys():
 
 
 def test_main_tex_marks_every_claude_draft_from_beginning_to_end():
+    """Every draft left is marked from beginning to end. Since 2026-12-10, when Eduardo rewrote
+    Appendices A and B, none is left, so no marks at all also passes."""
     text = _paper_file("main.tex")
     marks = re.findall(r"^% (BEGIN|END) CLAUDE DRAFT", text, flags=re.MULTILINE)
-    assert marks and marks == ["BEGIN", "END"] * (len(marks) // 2), (
-        "drafts must not nest or overlap"
-    )
+    assert marks == ["BEGIN", "END"] * (len(marks) // 2), "drafts must not nest or overlap"
 
 
 def test_references_are_unique_balanced_and_keep_the_proposals_37():
