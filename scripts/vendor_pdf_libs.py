@@ -27,7 +27,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "src" / "assets" / "vendor"
-USER_AGENT = "vaccine-dashboard/0.1 (Occidental College senior comprehensive; research use)"
+USER_AGENT = (
+    "interactivity-and-interpretability/0.1 (Occidental College senior comprehensive; research use)"
+)
 
 # file name -> (source URL, SHA-256 of the file as published)
 LIBRARIES = {

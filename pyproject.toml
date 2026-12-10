@@ -1,12 +1,12 @@
 [project]
-name = "vaccine-dashboard"
+name = "interactivity-and-interpretability"
 version = "0.1.0"
 description = "Study instrument comparing static vs. interactive dashboards for interpretability of childhood vaccination coverage time-series."
 readme = "README.md"
 requires-python = ">=3.11"
 # RUNTIME ONLY. Vercel installs from this list (it reads pyproject.toml and uv.lock with zero
 # configuration), so anything added here ships to production and grows the function bundle.
-# pandas and pyarrow are deliberately NOT here — see the `local` group below.
+# pandas and pyarrow are deliberately NOT here — see the `dev` group below.
 dependencies = [
     "dash>=4.4.1",
     "plotly>=7.0.0",

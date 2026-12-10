@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this software or its data, please cite it as below."
+title: "Interactivity and Interpretability in Data Visualization Dashboards"
+type: software
+authors:
+  - family-names: Rebollar
+    given-names: Eduardo
+    affiliation: Occidental College
+abstract: >-
+  A within-subjects user study (24 participants) comparing static and interactive versions of the
+  same Plotly Dash charts of WHO/UNICEF childhood vaccination coverage, for the accuracy,
+  reasoning depth and mental effort of interpreting time-series data. The repository holds the
+  study app, the offline scoring and analysis, the paper, and the de-identified study data.
+repository-code: "https://github.com/EduardoRebollar/Interactivity-and-Interpretability-in-Data-Visualization-Dashboards"
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - data visualization
+  - interactivity
+  - interpretability
+  - dashboards
+  - user study
+  - Plotly Dash
+preferred-citation:
+  type: thesis
+  title: "Interactivity and Interpretability in Data Visualization Dashboards"
+  authors:
+    - family-names: Rebollar
+      given-names: Eduardo
+  thesis-type: "Senior comprehensive project"
+  institution:
+    name: Occidental College
+  department: Computer Science
+  year: 2026
+  url: "https://github.com/EduardoRebollar/Interactivity-and-Interpretability-in-Data-Visualization-Dashboards"

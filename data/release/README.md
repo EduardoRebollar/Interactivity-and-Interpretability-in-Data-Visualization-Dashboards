@@ -146,3 +146,12 @@ release does not have; the file's own order stands in for it, which changes noth
 The confirmatory tests were run once, before these files existed. `notebooks/significance.py` will
 run on them (`--derived data/release/derived --depth data/release/coding/depth.csv`), but finds no
 E1 here, so it prints the accuracy without E1 "Yes" as not available.
+
+## License and citation
+
+These files are released under the Creative Commons Attribution 4.0 International license
+(CC BY 4.0, https://creativecommons.org/licenses/by/4.0/): anyone may share and adapt them, for any
+purpose, as long as they credit the study. To cite it, use the repository's `CITATION.cff` (GitHub's
+"Cite this repository"). The repository's code is under the MIT license, in its `LICENSE`. The
+vaccination coverage data the charts were drawn from is WHO and UNICEF's, and is not part of this
+release: the repository's README says where it comes from and how to credit it.

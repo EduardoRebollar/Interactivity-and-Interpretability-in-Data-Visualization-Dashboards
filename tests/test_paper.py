@@ -20,6 +20,7 @@ import json
 import math
 import re
 import shutil
+import struct
 import sys
 from pathlib import Path
 
@@ -1090,6 +1091,40 @@ def test_figure_1_crops_to_the_card_it_measured():
         figures_script.read_crops("<body>")
     pdf = b"<< /Type /Page /MediaBox [0 0 1080 824.88] >> << /MediaBox [ 0 0 1080 825 ] >>"
     assert figures_script.page_boxes(pdf) == [(1080.0, 824.88), (1080.0, 825.0)]
+
+
+def test_the_readme_picture_stacks_figure_1s_crops_under_their_labels():
+    margin, label, gap = (
+        figures_script.README_MARGIN,
+        figures_script.README_LABEL,
+        figures_script.README_GAP,
+    )
+    static = {"version": "static", "x": 24, "y": 90, "w": 1079.4, "h": 540, "section": 700}
+    interactive = {**static, "version": "interactive", "h": 700.2, "section": 900}
+    corners, size = figures_script.readme_layout([static, interactive])
+    second = margin + label + 540 + gap + label
+    assert corners == [(margin, margin + label), (margin, second)]
+    assert size == (1080 + 2 * margin, second + 701 + margin)
+
+    page = "<html><head><title>Figure 1</title></head><body><section>x</section></body></html>"
+    markup, same = figures_script.readme_html(page, [static, interactive])
+    assert same == size
+    # Each version is moved so its crop's corner lands on its own, and clipped to the crop alone.
+    assert (
+        f'section[data-version="static"] {{ left: {margin - 24}px; top: {margin + label - 90}px;'
+        f" clip-path: inset(90px {1440 - 24 - 1080}px {700 - 90 - 540}px 24px); }}"
+    ) in markup
+    assert ">Static</div>" in markup and ">Interactive</div>" in markup
+    assert markup.count('class="readme-frame"') == 2
+    with pytest.raises(figures_script.FiguresError, match="no </head><body>"):
+        figures_script.readme_html("<html></html>", [static])
+
+
+def test_the_readme_picture_is_read_as_a_png_of_its_size():
+    header = figures_script.PNG_SIGNATURE + b"\x00\x00\x00\rIHDR" + struct.pack(">II", 2228, 2712)
+    assert figures_script.png_size(header + b"\x08\x06") == (2228, 2712)
+    with pytest.raises(figures_script.FiguresError, match="not a PNG"):
+        figures_script.png_size(b"GIF89a" + header[6:])
 
 
 def test_every_number_the_paper_uses_is_in_numbers_tex():

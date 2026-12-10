@@ -30,7 +30,9 @@ from src import config, runtime_data  # noqa: E402
 
 SOURCE_URL = "https://flagcdn.com/w80/{code}.png"
 OUT = ROOT / "src" / "assets" / "flags"
-USER_AGENT = "vaccine-dashboard/0.1 (Occidental College senior comprehensive; research use)"
+USER_AGENT = (
+    "interactivity-and-interpretability/0.1 (Occidental College senior comprehensive; research use)"
+)
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 # flagcdn names flags by ISO 3166-1 alpha-2; the data names countries by alpha-3.

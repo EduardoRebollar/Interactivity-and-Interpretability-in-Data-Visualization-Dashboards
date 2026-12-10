@@ -473,130 +473,12 @@ committed, `.env*` gitignored.
 
 ## Repo layout
 
-Every tracked file. `irb/` holds the IRB paperwork. It is gitignored and never tracked, so it is
-not in this list. `src/data.py` and `src/contrast.py` are the only modules under `src/` that do
-not ship to Vercel — see the import rule under Deployment above. `analysis/` never ships either: it is
-excluded in `vercel.json` and holds the answer key.
-
-```
-CLAUDE.md
-README.md
-LICENSE
-pyproject.toml          # deps + ruff/pytest config; [tool.uv] package = false; entrypoint pin
-uv.lock                 # committed — this is the reproducibility guarantee
-requirements.in         # hand-written runtime set; the committed input to the compile
-requirements.txt        # generated from requirements.in — no pandas/pyarrow/numpy
-vercel.json             # function config + excludeFiles, keyed by the resolved entrypoint
-.env.example            # names DATABASE_URL; the value itself lives only in Vercel / .env.local
-.gitignore
-data/
-  raw/                  # downloaded CSVs (gitignored, .gitkeep only)
-  processed/            # cleaned parquet (gitignored, .gitkeep only)
-  study_logs/           # JSONL sessions from local runs (gitignored, .gitkeep only)
-  consent/              # signed consent records from local runs (gitignored; created on demand)
-  deploy/
-    coverage.csv        # committed build artifact (named exemption)
-  release/              # the de-identified public data: events, scored frames, coding, About-you counts, README
-docs/
-  visual-spec.md        # locked visual decisions (colors, chart types, layout)
-  chart-handoff/        # the charts' visual style (2026-10-11): README, screenshots, renderer; Form A only
-  study-design.md       # RQs, conditions, the 12 items + acceptance rule, measures, rubric, consent
-  grading-rules.md      # how T1's rubric and the RQ2 codes are graded; one grader (2026-11-11)
-src/
-  config.py             # INTERACTIVE flag (local default only), palette, scope
-  data.py               # load + clean — pandas, local only
-  consent.py            # the consent form's text, the signed record, stored apart from study data
-  contrast.py           # WCAG contrast + CIEDE2000 under simulated colour blindness; palette tests
-  runtime_data.py       # stdlib csv loader; NO pandas
-  db.py                 # Neon Postgres connection, DDL, and the 2x2 assignment rule
-  figures.py            # build_figure (5 chart types) + graph_config(interactive) — the one switch
-  layout.py             # shared layout components, study screens, interactive controls
-  flow.py               # study flow state machine
-  tasks.py              # the 12 items on 5 chart types, forms A and B. NO answer key — ships
-  logging.py            # event/timing logger; Postgres or JSONL sink
-  app.py                # Dash app factory, callbacks, clientside timing, Submit and skip guards
-  assets/
-    study.css           # the design handoff's stylesheet, copied unchanged (visual-spec.md §10)
-    zz-bridge.css       # study.css's option rules re-aimed at Dash 4's markup (generated; committed)
-    zz-overrides.css    # hand-written rules for Dash's markup and the short screens, each explained
-    signature.js        # the consent screen's signature pad; Dash serves assets/ automatically
-    consent_pdf.js      # the signed consent sheet as a PDF, laid out as on the page
-    chart_pan.js        # zoomed line chart: a sideways touchpad swipe moves the x axis
-    redraw_guard.js     # while the chart redraws, keys on the controls do nothing (as clicks)
-    vendor/             # jsPDF and html2canvas for consent_pdf.js (generated; committed)
-    geo_africa.js       # the map's country shapes, Plotly's own file, coast cut to Africa (generated; committed)
-    flags/              # a PNG per country for the chips, from flagcdn.com (generated; committed)
-analysis/               # offline scoring — NEVER ships; pandas allowed except in keys.py
-  keys.py               # answer key derived from the deploy CSV, checked against study-design §4
-  reshape.py            # events -> tidy task and participant x condition frames
-  exclusions.py         # the §7 rules, marked not dropped, each separately reportable
-  coding.py             # blind coding sheets, T1 verdicts and parts score, kappa; SINGLE_GRADER
-  report.py             # the descriptive numbers §7 asks for, nothing inferential
-  sources.py            # where events are read from: CSV export, Postgres, or JSONL
-  viewer_data.py        # the data viewer's checks and tables; never raises on broken data
-  viewer_app.py         # the data viewer's Dash layout; localhost only, justifications masked
-notebooks/              # NEVER ships (vercel.json); reads the scored frames, never the database
-  significance.py       # the significance plan: crossover t, Wilcoxon, permutation, Holm, TOST; with and without 19
-paper/                  # the comps paper (2026-11-17); every number in it comes from a generated file
-  main.tex              # the paper, on the Oxy CS comps template; Claude's drafts marked BEGIN/END CLAUDE DRAFT
-  numbers.tex           # GENERATED by scripts/paper_numbers.py: every number as \stat{key}; never edit
-  tables/               # GENERATED by scripts/paper_figures.py: each table's body, every number a \stat
-  figures/              # GENERATED by scripts/paper_figures.py: pgfplots figures; versions.pdf is Figure 1
-  references.bib        # the proposal's 37 references, then the ethics paper's and the paper's own
-  oxycomps.sty          # the template's style file, unchanged
-  Makefile              # latexmk; regenerates neither numbers.tex nor tables/ and figures/ (they need the data)
-  .gitignore            # LaTeX build files and private/; keeps figures/versions.pdf
-  outline.md            # each paragraph's claim, its \stat keys and how strong it can be
-  deviations.md         # the deviations in the paper's Table 1, in its words (since 2026-12-05)
-  exploratory.md        # the post hoc descriptives, listed and defined before any was computed
-  sources/              # the proposal, the ethics paper and the comps rubric (PDFs)
-  private/              # gitignored: participant quotes, until Eduardo clears them
-scripts/
-  download_data.py      # fetches from Our World in Data; do not run (Reproducibility: never replace the study's data)
-  export_deploy_data.py # parquet -> data/deploy/coverage.csv; do not run (same)
-  init_db.py            # create tables
-  export_logs.py        # pull study data out for analysis
-  recover_spool.py      # replay spooled events into Postgres; dry run by default, idempotent
-  export_consents.py    # signed consent records -> printable copies (+PDF) for the Oxy Drive; --purge
-  archive_consents.py   # after a session: copies -> AES-256 7-Zip -> Drive for desktop folder; asks to purge
-  withdraw_participant.py # IRB item 13: delete one ID's events everywhere; dry run by default
-  derive_keys.py        # print the derived answer key; exits 1 if it disagrees with §4
-  export_questionnaire.py # every screen as irb/questionnaire.pdf, for IRB request form item 18
-  vendor_map_geometry.py # Plotly's Africa geometry, coast cut to Africa -> src/assets/geo_africa.js
-  vendor_flags.py       # the chips' flags -> src/assets/flags/; no CDN mid-task
-  vendor_pdf_libs.py    # jsPDF + html2canvas -> src/assets/vendor/, pinned by SHA-256
-  bridge_stylesheet.py  # study.css -> src/assets/zz-bridge.css, for Dash 4's option-list markup
-  score_study.py        # accuracy, Paas, timing, exclusions -> data/study_logs/derived/
-  code_justifications.py # blind sheets, T1 verdicts, depth by code -> data/study_logs/coding/; 19's own sheets
-  paper_descriptives.py # paper/exploratory.md items 1-7 -> data/study_logs/derived/paper/; runs no test
-  paper_numbers.py      # significance.txt, the descriptives and the code -> paper/numbers.tex; runs no test
-  paper_figures.py      # the same sources -> paper/tables/, paper/figures/; Figure 1 via headless Chrome
-  export_release.py     # review / build / check data/release/; free text held until reviewed; no absolute time
-  view_data.py          # local data viewer on 127.0.0.1:8051; read-only
-  check_contrast.py     # WCAG contrast and colour-blind separation report for the palette
-  check_bundle.py       # serves the app from requirements.txt alone, in a throwaway venv
-  verify_deployment.py  # round-trips a synthetic session through the real database, then deletes it
-tests/
-  test_data.py          # cleaning, the complete grid, the missing-data guarantees
-  test_runtime_data.py  # the csv loader — and fails the build if a runtime module imports pandas
-  test_palette.py       # enforces the contrast floors and the colour-blind separation floor
-  test_stylesheet.py    # study.css unchanged; bridge current; every class used is defined; compact
-  test_conditions.py    # the two conditions must produce identical figure JSON
-  test_tasks.py         # item structure, and that no answer key ships
-  test_flow.py          # the stage sequence and the counterbalancing
-  test_logging.py       # event schema, both sinks, retry/spool/circuit breaker
-  test_db.py            # failure classification, timeouts, schema migrations — no live database
-  test_recover_spool.py # replay is dry by default, ordered, idempotent, never deletes
-  test_scoring.py       # derived keys match §4; each rule refuses an ill-posed or fragile item; no ship
-  test_analysis.py      # real app sessions scored end to end; exclusions; coding harness; kappa
-  test_viewer.py        # each health check trips on its fault; masking; download re-scores
-  test_significance.py  # error rates, power, the mixed-model match, the plan's refusals, reinstating 19
-  test_paper.py         # the paper scripts on made-up data (tests trapped, no free text, no typed number); every \stat defined
-  test_release.py       # the release: no time, contact details, per-person About you; against the private data
-  test_app.py           # callbacks called directly, a DB outage, clientside JS run under Node
-  test_consent.py       # the pinned consent text, the signed record, export and withdrawal scripts
-  test_questionnaire.py # the IRB questionnaire: every question and option, the app's styles, no key
-```
+Every tracked file is listed, with a line each, in @docs/repository.md (moved there from here on
+2026-12-10, so readers of the repo find it; the import keeps it in this context). Keep it current
+when a file is added, moved or removed. `irb/` holds the IRB paperwork. It is gitignored and never
+tracked, so it is not in that list. `src/data.py` and `src/contrast.py` are the only modules under
+`src/` that do not ship to Vercel — see the import rule under Deployment above. `analysis/` never
+ships either: it is excluded in `vercel.json` and holds the answer key.
 
 ### Study protocol
 
@@ -1234,6 +1116,24 @@ context cheap and the reports as long as they need to be.
   the paper" (Appendix A), and its Status, "How the study was run" and Deployment sections are in
   the past tense. The README's release commands were re-run: every printed number, table and
   figure but Figure 1 comes out as in `paper/`. 1635 tests pass, 1 skipped. `docs/` is unchanged.
+- 2026-12-10 — **The repo made clearer for readers** (uncommitted at time of writing; Eduardo
+  approved every item).
+  - `paper/main.pdf` is now tracked (`paper/.gitignore`). Commit it again after any change to
+    the paper's sources.
+  - The README opens with a picture, `docs/images/versions.png`: Figure 1's crops, drawn by
+    `paper_figures.py --readme-image` without reprinting `versions.pdf`.
+  - The README gains a glossary (Q1–Q6 are T1–T6), a data, license and citation section, and
+    local IDs `1`–`4` for the four cells. Its operations sections moved to
+    `docs/operations.md`.
+  - `docs/README.md` sorts the docs into the study as run and earlier inputs, and
+    `study-design.md` gains a how-to-read note.
+  - The file map moved from this file to `docs/repository.md`, imported above.
+  - Eduardo's choices: `data/release/` is CC BY 4.0, through `export_release.py`'s README
+    template (re-rendered, release `check` passes); `CITATION.cff` validated. The course's rubric
+    PDF is untracked and gitignored.
+  - Also: the proposal PDF renamed without "(1)"; `outline.md` marked as a planning document;
+    the project renamed `interactivity-and-interpretability` (uv.lock: root entry only).
+  - 1637 tests pass, 1 skipped.
 - **Now: submitting the paper.** Eduardo has rewritten every section, Appendices A and B last
   (2026-12-10), so no `CLAUDE DRAFT` marker is left. The `\todo` and `\unverified` markers are
   gone too. Open, as of 2026-12-10:

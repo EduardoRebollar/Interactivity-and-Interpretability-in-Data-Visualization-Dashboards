@@ -17,6 +17,10 @@ Final for data collection on 2026-10-13, starting at seq 14 (§10). Collection c
 2026-11-10; the inference plan was written into §7 on 2026-11-11, before any test (§7, §10).** The
 consent text in §9 is the form HSRRC approved.
 
+**How to read it (2026-12-10).** §4 describes each question as it was finally used. The "Revision"
+subsections after its "Practice task" are the history of how the questions got there, and §10
+lists how the study as run differs from this plan. [README.md](README.md) in this folder says more.
+
 **The IRB approval request form outranks this document** (`irb/`, local only — see CLAUDE.md). Where
 the two disagree, this document is changed to match, or the disagreement is listed in §10 so the IRB
 paperwork can be amended before submission.

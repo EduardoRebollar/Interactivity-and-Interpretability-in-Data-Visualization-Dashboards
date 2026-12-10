@@ -21,7 +21,9 @@ sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent.par
 from src import config  # noqa: E402
 
 # OWID returns 403 to the default urllib agent.
-USER_AGENT = "vaccine-dashboard/0.1 (Occidental College senior comprehensive; research use)"
+USER_AGENT = (
+    "interactivity-and-interpretability/0.1 (Occidental College senior comprehensive; research use)"
+)
 TIMEOUT_SECONDS = 120
 
 

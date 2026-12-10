@@ -1,5 +1,13 @@
 # Paper outline
 
+> **A planning document, kept as it was.** The paper is [main.tex](main.tex) (built:
+> [main.pdf](main.pdf)), and where the two differ, the paper is right. Everything below was
+> written while the paper was being drafted. Its `CLAUDE DRAFT` markers, writers and page
+> budgets, and its two `[TODO]`s, describe the drafts of November 2026: the finished paper has
+> no drafts left, and nothing in it is still to do. It stays because it shows what each
+> paragraph was planned to claim and how strongly, and a test checks that every number it cites
+> is in `numbers.tex`.
+
 The plan for `paper/main.tex`: for every paragraph, the one claim it makes, its evidence, and how
 strongly the claim can be made. Written 2026-11-17, after the confirmatory run (2026-11-11) and the
 exploratory descriptives (`paper/exploratory.md`). Check each paragraph against its row before it
@@ -41,7 +49,7 @@ is final.
 
 ## Rubric map and page budget
 
-The comps rubric (`paper/sources/Final Paper Rubric (Fall 2026).pdf`): 6–10 pages, not counting
+The comps rubric (the course's own document, not in this repository): 6–10 pages, not counting
 headings, figures, tables, references or appendices. Methods, Evaluation Metrics and Results and
 Discussion together are at least half of it. At most about 200 words on languages and libraries,
 and no discussion of code outside Appendix B. No images of text. References in every area except

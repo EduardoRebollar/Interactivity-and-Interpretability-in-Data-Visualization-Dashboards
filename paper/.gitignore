@@ -4,6 +4,13 @@
 *.pdf
 # except Figure 1, which scripts/paper_figures.py prints from the app's screen code
 !figures/versions.pdf
+# and the paper itself (2026-12-10), so it can be read without a TeX installation. Rebuild it with
+# latexmk and commit it with any change to its sources.
+!main.pdf
+# and the proposal and ethics paper the paper builds on. Not the course's rubric, which is the
+# course's own document (removed 2026-12-10; it stays in the history before that).
+!sources/*.pdf
+sources/Final Paper Rubric*.pdf
 
 # archive files
 *.zip

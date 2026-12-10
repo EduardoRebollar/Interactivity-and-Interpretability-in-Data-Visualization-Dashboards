@@ -18,6 +18,10 @@ one float. Its caption and label live in paper/main.tex, where the author can ed
   code, through scripts/export_questionnaire.py's renderer. Headless Chrome or Edge prints it to
   PDF, as that script prints the IRB questionnaire, so its text stays text. The paper crops each
   page to the chart's card. Chrome measures the card first, at the size it then prints.
+- **The README's picture** (`docs/images/versions.png`, 2026-12-10) is Figure 1's two crops,
+  stacked and labelled, screenshotted by the same browser at twice the CSS pixel size. It is drawn
+  on its own (`--readme-image`), so Figure 1's PDF, whose bytes carry the time it was printed, is
+  not printed again for it.
 
 Every table and figure shows the main analysis alone (Eduardo, 2026-12-09): the paper does not
 report the analysis as pre-registered, and its appendix tables (items-pre, survey-pre) went with
@@ -30,6 +34,7 @@ Usage:
     uv run python scripts/paper_figures.py                 # every table and figure
     uv run python scripts/paper_figures.py --no-browser    # all but Figure 1, which is kept
     uv run python scripts/paper_figures.py --versions-only # Figure 1 alone: no study data needed
+    uv run python scripts/paper_figures.py --readme-image  # docs/images/versions.png alone
 """
 
 from __future__ import annotations
@@ -40,6 +45,7 @@ import importlib.util
 import json
 import math
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -985,6 +991,97 @@ def draw_versions(browser: str, out: Path, questionnaire: ModuleType) -> dict[st
     return {"figures/versions.tex": versions_tex(crops, pages)}
 
 
+# --- The README's picture: Figure 1's two crops, stacked ------------------------------------------
+README_IMAGE = ROOT / "docs" / "images" / "versions.png"
+README_SCALE = 2  # device pixels per CSS pixel, so the text stays sharp on high-density screens
+README_MARGIN, README_LABEL, README_GAP = 16, 30, 24  # CSS px: the edge, a label's line, between
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+
+
+def readme_layout(crops: list[dict]) -> tuple[list[tuple[int, int]], tuple[int, int]]:
+    """Where each crop's top-left corner lands on the picture, and the picture's size (CSS px).
+    The crops stack in Figure 1's order, each under its version's label."""
+    corners, top = [], README_MARGIN
+    for crop in crops:
+        corners.append((README_MARGIN, top + README_LABEL))
+        top += README_LABEL + math.ceil(crop["h"]) + README_GAP
+    width = max(math.ceil(crop["w"]) for crop in crops) + 2 * README_MARGIN
+    return corners, (width, top - README_GAP + README_MARGIN)
+
+
+def readme_html(page: str, crops: list[dict]) -> tuple[str, tuple[int, int]]:
+    """Figure 1's page with each version clipped to the crop the paper shows, framed as the paper
+    frames it, and moved under its label. Returns the page and the window it fills exactly."""
+    corners, size = readme_layout(crops)
+    rules = [
+        "html, body { margin: 0; background: #FFFFFF; overflow: hidden; }",
+        f"section {{ position: absolute; width: {PAGE_PX[0]}px; }}",
+        ".readme-label { position: absolute; font: 700 18px " + config.FONT_FAMILY + ";"
+        f" color: {config.TEXT_PRIMARY}; }}",
+        f".readme-frame {{ position: absolute; box-sizing: border-box;"
+        f" border: 1px solid {config.GRIDLINE_COLOR}; z-index: 1; }}",
+    ]
+    labels = []
+    for crop, (left, top) in zip(crops, corners, strict=True):
+        x, y, w, h = crop["x"], crop["y"], math.ceil(crop["w"]), math.ceil(crop["h"])
+        right, bottom = PAGE_PX[0] - x - w, crop["section"] - y - h
+        rules.append(
+            f'section[data-version="{crop["version"]}"] {{ left: {left - x}px; top: {top - y}px;'
+            f" clip-path: inset({y}px {right}px {bottom}px {x}px); }}"
+        )
+        labels += [
+            f'<div class="readme-label" style="left: {left}px; top: {top - README_LABEL}px;">'
+            f"{crop['version'].capitalize()}</div>",
+            f'<div class="readme-frame" style="left: {left}px; top: {top}px;'
+            f' width: {w}px; height: {h}px;"></div>',
+        ]
+    head = "<style>\n" + "\n".join(rules) + "\n</style>\n</head><body>\n" + "\n".join(labels)
+    if page.count("</head><body>") < 1:
+        raise FiguresError("Figure 1's page has no </head><body> to add the README's crops to")
+    return page.replace("</head><body>", head, 1), size
+
+
+def png_size(data: bytes) -> tuple[int, int]:
+    """A PNG's width and height in pixels, from its header."""
+    if data[:8] != PNG_SIGNATURE or data[12:16] != b"IHDR":
+        raise FiguresError("the browser's screenshot is not a PNG")
+    return struct.unpack(">II", data[16:24])
+
+
+def draw_readme_image(browser: str, target: Path, questionnaire: ModuleType) -> None:
+    """The README's picture: Figure 1's two crops, stacked and labelled, as a PNG. Measures the
+    cards as draw_versions does, then screenshots a page that shows only them. Figure 1's PDF is
+    not printed again, so its bytes, and the paper's, stay as they are."""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as work:
+        base = versions_html(questionnaire)
+        page = Path(work) / "versions.html"
+        page.write_text(base, encoding="utf-8")
+        width, height = PAGE_PX
+        dom = _browse(browser, [f"--window-size={width},{height}", "--dump-dom", page.as_uri()])
+        crops = read_crops(dom.decode("utf-8", errors="replace"))
+        markup, (w, h) = readme_html(base, crops)
+        stacked_page = Path(work) / "readme.html"
+        stacked_page.write_text(markup, encoding="utf-8")
+        shot = Path(work) / "versions.png"
+        _browse(
+            browser,
+            [
+                f"--window-size={w},{h}",
+                f"--force-device-scale-factor={README_SCALE}",
+                "--hide-scrollbars",
+                f"--screenshot={shot}",
+                stacked_page.as_uri(),
+            ],
+        )
+        if not shot.exists():
+            raise FiguresError(f"{browser} did not write the screenshot")
+        data = shot.read_bytes()
+    if png_size(data) != (w * README_SCALE, h * README_SCALE):
+        raise FiguresError(f"the screenshot is {png_size(data)}, not {w}x{h} at {README_SCALE}x")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+
+
 # --- Assembling and writing -----------------------------------------------------------------------
 def build(inputs, sig: ModuleType, pdesc: ModuleType, pnum: ModuleType, numbers_tex: str) -> dict:
     """Every table and Figures 2 to 4, as {path under paper/: text}, once every check passes."""
@@ -1036,7 +1133,31 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--about", type=Path, help="the release's About-you counts, used without participants.csv"
     )
+    parser.add_argument(
+        "--readme-image",
+        nargs="?",
+        const=README_IMAGE,
+        type=Path,
+        help=f"the README's picture alone (default {README_IMAGE.relative_to(ROOT).as_posix()});"
+        " no data, and Figure 1 untouched",
+    )
     args = parser.parse_args(argv)
+
+    if args.readme_image is not None:
+        if args.no_browser:
+            parser.error("--readme-image needs the browser")
+        questionnaire = _load("export_questionnaire", QUESTIONNAIRE)
+        browser = questionnaire.find_browser(args.browser)
+        if browser is None:
+            print("No Chrome or Edge for the README's picture: pass --browser.", file=sys.stderr)
+            return 1
+        try:
+            draw_readme_image(browser, args.readme_image, questionnaire)
+        except (subprocess.SubprocessError, OSError, RuntimeError) as exc:
+            print(f"The README's picture failed: {exc}", file=sys.stderr)
+            return 1
+        print(f"Wrote {args.readme_image}")
+        return 0
 
     if not args.versions_only:
         sig = pdesc.load_notebook()

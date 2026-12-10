@@ -273,7 +273,7 @@ def software(numbers: Numbers) -> None:
 # --- The mini-project, as the proposal reports it ----------------------------------------------
 # The author's earlier, between-subjects study of static and interactive Tableau dashboards
 # (references.bib: rebollar2026mini). Its data are not in this repository, so its figures are typed
-# here, once, from the proposal's section 6 (paper/sources/Senior_Comps_Proposal (1).pdf), and the
+# here, once, from the proposal's section 6 (paper/sources/Senior_Comps_Proposal.pdf), and the
 # paper still types none. The point drops and rise are on its 7-point agreement scale.
 MINI_PROJECT = {
     "mini/n": "6",  # participants
