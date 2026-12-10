@@ -9,6 +9,12 @@
 # These three are exactly [project.dependencies] in pyproject.toml, which is the runtime set Vercel
 # installs. pandas, pyarrow and numpy are deliberately absent: they live in the `dev` group, are
 # ~146 MB, and are never imported by a module that ships. See CLAUDE.md > Deployment.
+#
+# Vercel installs that set from uv.lock, not from requirements.txt: its build log reads
+# "Installing required dependencies from uv.lock". requirements.txt is what
+# scripts/check_bundle.py installs. Compiled on 2026-09-15, it pins two transitive packages newer
+# than uv.lock does: tzdata 2026.4 (uv.lock 2026.3) and urllib3 2.8.0 (uv.lock 2.7.0). Every other
+# pin matches. It is kept as compiled.
 dash>=4.4.1
 plotly>=7.0.0
 psycopg[binary]>=3.3.5

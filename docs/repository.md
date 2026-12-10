@@ -23,10 +23,13 @@ CLAUDE.md               # instructions for Claude Code, the AI coding assistant 
 CITATION.cff            # how to cite the repository and the paper (GitHub's "Cite this repository")
 LICENSE                 # MIT, for the code; data/release/ is CC BY 4.0 (its README)
 pyproject.toml          # dependencies + ruff/pytest config; [tool.uv] package = false; Vercel entrypoint pin
-uv.lock                 # the exact versions of every dependency: the reproducibility guarantee
+uv.lock                 # the exact versions of every dependency, which Vercel installs: the reproducibility guarantee
 requirements.in         # hand-written runtime set; the committed input to the compile
-requirements.txt        # generated from requirements.in: what Vercel installs (no pandas/pyarrow/numpy)
+requirements.txt        # generated from requirements.in, for check_bundle.py (no pandas/pyarrow/numpy); two pins differ from uv.lock
 vercel.json             # function config + excludeFiles, keyed by the resolved entrypoint
+.github/
+  workflows/
+    tests.yml           # GitHub Actions: ruff and the test suite on every push to main, Linux and Windows
 .env.example            # names DATABASE_URL; the value itself lives only in Vercel and .env.local
 .gitattributes          # the files pinned by hash check out byte for byte, so a Windows clone passes
 .gitignore

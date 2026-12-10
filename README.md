@@ -1,5 +1,7 @@
 # Interactivity and Interpretability in Data Visualization Dashboards
 
+[![Tests](https://github.com/EduardoRebollar/Interactivity-and-Interpretability-in-Data-Visualization-Dashboards/actions/workflows/tests.yml/badge.svg)](https://github.com/EduardoRebollar/Interactivity-and-Interpretability-in-Data-Visualization-Dashboards/actions/workflows/tests.yml)
+
 Senior comprehensive project, Occidental College, CS (Fall 2026). Does interactivity improve how
 accurately and deeply people interpret time-series data, or does it mainly make interpretation
 feel easier? The study compares a static and an interactive version of the same charts of
@@ -138,6 +140,11 @@ uv run python scripts/derive_keys.py        # answer key, derived from the data,
 uv run python scripts/export_questionnaire.py  # every screen -> irb/questionnaire.pdf (IRB item 18)
 ```
 
+GitHub Actions runs the first two on every push to `main`, from a fresh clone, on Linux with
+Python 3.11 and 3.14 and on Windows with 3.14
+([.github/workflows/tests.yml](.github/workflows/tests.yml)). A fresh clone has no database and
+none of the private study data, so the tests that need them skip.
+
 `derive_keys.py` also enforces the item acceptance rule in `docs/study-design.md` §4. An item is
 refused if its answer turns on:
 - a difference under 5 points on an axis, or under 10 on a color scale;
@@ -213,8 +220,9 @@ participant ID, instructions, practice, six questions, a survey, a break, then t
 on the other form, a second survey, and a few questions about themselves. Any question may be
 skipped, after a confirmation.
 
-Built and tested (1,637 tests passing on 2026-12-10, one skipped; before collection, full sessions
-in all four counterbalancing cells driven through the UI in headless Chrome):
+Built and tested (on 2026-12-10, 1,639 tests passing and one skipped with the private data, and
+1,627 passing and 13 skipped in a fresh clone, as GitHub Actions runs them; before collection, full
+sessions in all four counterbalancing cells driven through the UI in headless Chrome):
 - the data layer, 1985–2024;
 - the event logger (Postgres or JSONL), with retry and spooling through a database outage;
 - five chart types (line, bar, scatter, heatmap, map) carrying twelve questions over two parallel

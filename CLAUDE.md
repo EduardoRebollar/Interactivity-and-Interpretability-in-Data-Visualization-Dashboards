@@ -185,6 +185,12 @@ is held back until its review decision is made in `data/study_logs/release_revie
   an explicit second expression of the same runtime set. Regenerate from that input, never from a
   scratch file outside the tree — doing so once baked an absolute local path, and a local username,
   into a public artefact.
+- **Vercel installs from `uv.lock`, not `requirements.txt`** (checked 2026-12-10). Every build log
+  Vercel still keeps (from 2026-11-17) reads "Installing required dependencies from uv.lock", on
+  Python 3.12. October's are gone, but `uv.lock`'s runtime pins are the same at 3bd573e as now.
+  `requirements.txt`, compiled 2026-09-15, differs from the lock in two transitive pins, `tzdata`
+  2026.4 (lock 2026.3) and `urllib3` 2.8.0 (lock 2.7.0); only `check_bundle.py` installs it. Kept
+  as compiled, with the difference noted in `requirements.in`.
 - Vercel's Python versions are 3.12 (default), 3.13, 3.14. `requires-python = ">=3.11"` is not one of
   them, so Vercel falls back to 3.12. The suite is verified on 3.11 and 3.14, which brackets it.
 - Everything under `src/` except `data.py` and `contrast.py` ships to production: `app.py`,
@@ -1159,6 +1165,15 @@ context cheap and the reports as long as they need to be.
     later release (`data.py`).
   - This file no longer names local paths or the consent forms' Drive folder; git history
     still does.
+- 2026-12-10 — **Continuous integration; `requirements.txt` explained** (uncommitted at time of
+  writing; Eduardo chose these from a review of the repo).
+  - `.github/workflows/tests.yml`: ruff, then pytest from `uv sync --locked`, on Linux (3.11,
+    3.14) and Windows (3.14). uv 0.12.11; the actions pinned by commit. A badge heads the README.
+  - Two fresh local clones, set up as the workflow does, passed on Windows: 1627 passed, 13
+    skipped, on 3.11.16 and on 3.14.4. The working copy: 1639 passed, 1 skipped. The Linux legs
+    first run on GitHub. actionlint could not be fetched here; the file was checked by hand.
+  - Vercel installs from `uv.lock`, not `requirements.txt` (Deployment, above): noted in
+    `requirements.in`, `docs/repository.md` and here. No pin changed.
 - **Now: submitting the paper.** Eduardo has rewritten every section, Appendices A and B last
   (2026-12-10), so no `CLAUDE DRAFT` marker is left. The `\todo` and `\unverified` markers are
   gone too. Open, as of 2026-12-10:

@@ -1,0 +1,58 @@
+# Lint and the full test suite on a clean machine, from uv.lock, on every push to main and every
+# pull request. A fresh clone has no database, no private study data and no raw download, and the
+# tests that need them skip, as they do on any reader's machine (README, "Checks").
+#
+# Python 3.11 and 3.14 bracket the supported range; the deployed app ran on 3.12 (Vercel's
+# default). Windows is included because a fresh Windows clone once failed where Linux could not:
+# Git for Windows converted the hash-pinned files' line endings (.gitattributes).
+#
+# The actions are pinned by commit, with the release in a comment. uv is pinned to the version
+# the study used, the one the README installs.
+
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.12.11"
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+
+  test:
+    name: test (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.11" }
+          - { os: ubuntu-latest, python: "3.14" }
+          - { os: windows-latest, python: "3.14" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.12.11"
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run pytest
