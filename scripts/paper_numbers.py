@@ -333,7 +333,7 @@ def significance(numbers: Numbers, run: dict[str, dict], sig: ModuleType) -> Non
                     put(f"{base}/{field}", whole(round((float(value) - 1) * 100)))
         lines = block["lines"]
         # The TOST's line is read with the rest but never written: the paper does not report the
-        # equivalence test (paper/deviations.md item 11), so no key can cite it.
+        # equivalence test (docs/study-design.md section 10), so no key can cite it.
         missing = {"items", "permutation", "cells", "effects", "rq3", "degraded"} - set(lines)
         if missing:
             raise NumbersError(f"significance.txt ({name}) does not print {sorted(missing)}")

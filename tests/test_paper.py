@@ -770,7 +770,7 @@ def test_numbers_tex_is_one_defstat_per_line(numbered):
 
 def test_numbers_carry_nothing_of_the_unreported_equivalence_test(built, numbered):
     """The notebook still prints the TOST as it ran, but the paper does not report it
-    (paper/deviations.md item 11), so no key can cite its interval, p, bound or verdict."""
+    (docs/study-design.md section 10), so no key can cite its interval, p, bound or verdict."""
     text = (built["derived"] / "significance.txt").read_text(encoding="utf-8")
     assert "Accuracy equivalence (TOST" in text, "the notebook's output is unchanged"
     unreported = [
@@ -938,6 +938,127 @@ def test_figure_colours_hold_the_apps_floors(monkeypatch):
     monkeypatch.setitem(figures_script.COLOURS, "staticcolour", "#F0B0A0")  # 1.9:1 on white
     with pytest.raises(figures_script.FiguresError, match="staticcolour"):
         figures_script.check_palette()
+
+
+def test_the_neutral_grey_is_a_mark_and_stays_apart_from_both_versions(monkeypatch):
+    """A difference of zero is grey: a mark's floor on white, and as far from each version's
+    colour, under simulated colour-vision deficiency, as the two are required to be."""
+    figures_script.check_palette()
+    monkeypatch.setitem(figures_script.COLOURS, "neutralcolour", "#C8C0BA")  # 1.8:1 on white
+    with pytest.raises(figures_script.FiguresError, match="neutralcolour"):
+        figures_script.check_palette()
+    monkeypatch.setitem(figures_script.COLOURS, "neutralcolour", "#C55A10")  # vermillion's twin
+    with pytest.raises(figures_script.FiguresError, match="staticcolour and neutralcolour"):
+        figures_script.check_palette()
+
+
+def _dot_classes(text: str) -> dict[float, set[str]]:
+    """Each value's dots' classes, from a dot plot's first plot."""
+    classes: dict[float, set[str]] = {}
+    for x, _y, side in re.findall(r"\((-?[\d.]+),(-?[\d.]+)\) \[(\w+)\]", text):
+        classes.setdefault(float(x), set()).add(side)
+    return classes
+
+
+def test_dots_take_the_colour_of_the_version_their_side_favours(figured):
+    """A dot below zero is coloured as the version that side favours, above zero the other, and at
+    zero grey; the words at each end name that same version."""
+    for name, below, above in (
+        ("accuracy", "staticcolour", "interactivecolour"),
+        ("effort", "interactivecolour", "staticcolour"),  # less effort with interactive is below
+    ):
+        text = (figured / "figures" / f"{name}.tex").read_text(encoding="utf-8")
+        for plot in text.split(r"\begin{tikzpicture}")[1:]:
+            classes = _dot_classes(plot)
+            assert classes, name
+            for value, sides in classes.items():
+                assert sides == {"below" if value < 0 else "above" if value > 0 else "zero"}
+            assert f"below={{{below}}}, zero={{neutralcolour}}, above={{{above}}}" in plot
+    accuracy = (figured / "figures" / "accuracy.tex").read_text(encoding="utf-8")
+    assert r"{$\leftarrow$ Better with static}" in accuracy
+    assert r"{Better with interactive $\rightarrow$}" in accuracy
+    effort = (figured / "figures" / "effort.tex").read_text(encoding="utf-8")
+    # Said once, above Paas; a7's plot means the same and carries no words of its own.
+    assert effort.count(r"$\leftarrow$ Less effort with interactive") == 1
+    assert effort.count(r"Less effort with static $\rightarrow$") == 1
+
+
+def test_the_words_at_each_end_never_sit_on_a_stack():
+    """The corner words take a band above the tallest stack beside zero; the plot grows for it."""
+    top = re.compile(r"ymax=(-?[\d.]+)")
+    unit, band = 4.5, figures_script.SIDE_BAND_PT / 4.5
+    sides = figures_script.ACCURACY_SIDES
+    # A tall stack at zero leaves room in the corners: the plot is as tall as without the words.
+    tall_middle = {-1: 2, 0: 11, 1: 3}
+    with_words = figures_script.dot_plot(tall_middle, [], "x", sides, unit_pt=unit)
+    without = figures_script.dot_plot(tall_middle, [], "x", sides, unit_pt=unit, words=False)
+    assert float(top.search(with_words)[1]) == float(top.search(without)[1]) == 11.8
+    # A tall stack beside zero: the top rises to make the band.
+    tall_side = {-1: 10, 0: 2}
+    drawn = figures_script.dot_plot(tall_side, [], "x", sides, unit_pt=unit)
+    assert float(top.search(drawn)[1]) >= 10 + 0.8 + band - 1e-4
+
+
+def test_every_table_macro_is_defined_in_the_shared_style(figured):
+    """A table's own macros (muted text, the versions' keys) live in figures/style.tex, which the
+    paper reads in its preamble, since a table body may type no size."""
+    style = (figured / "figures" / "style.tex").read_text(encoding="utf-8")
+    defined = set(re.findall(r"\\newcommand\{\\(\w+)\}", style))
+    for name in TABLES:
+        text = (figured / "tables" / f"{name}.tex").read_text(encoding="utf-8")
+        used = set(re.findall(r"\\(table\w+|statickey|interactivekey)\b", text))
+        assert used <= defined, f"{name}: {sorted(used - defined)}"
+
+
+def test_tables_head_each_version_with_its_figure_key(figured):
+    """Where a table has a column per version, its head carries the version's key, as Figure 3
+    draws it; and each version's numbers sit under it."""
+    for name, heads in (("items", 2), ("survey", 1)):
+        text = (figured / "tables" / f"{name}.tex").read_text(encoding="utf-8")
+        assert text.count(r"\tablestatic") == text.count(r"\tableinteractive") == heads, name
+        assert not re.search(r"& (Static|Interactive) ", text), f"{name}: a head without its key"
+    survey = (figured / "tables" / "survey.tex").read_text(encoding="utf-8")
+    # A mean in ink, its SD muted beside it.
+    assert re.search(r"\\stat\{[^}]+/mean\} \\tablenote\{\(\\stat\{[^}]+/sd\}\)\}", survey)
+
+
+def test_estimates_and_their_intervals_sit_in_columns_of_their_own(figured):
+    for name in ("tests", "secondary"):
+        text = (figured / "tables" / f"{name}.tex").read_text(encoding="utf-8")
+        assert r"& Estimate & 95\% CI &" in text, name
+        rows = [line for line in text.splitlines() if "/est}" in line]
+        assert rows, name
+        for row in rows:
+            assert re.search(r"/est\} & \\stat\{[^}]+/ci\}", row), row
+
+
+def test_the_question_figure_parts_only_marks_that_would_overlap():
+    assert figures_script.dodges(75.0, 87.5) == {"static": 0.0, "interactive": 0.0}
+    assert figures_script.dodges(100.0, 100.0) == {
+        "static": figures_script.DODGE_ROWS,
+        "interactive": -figures_script.DODGE_ROWS,
+    }
+    near = figures_script.OVERLAP_POINTS - 0.5
+    assert figures_script.dodges(50.0, 50.0 + near)["static"] > 0
+
+
+def test_the_question_figure_joins_each_rows_two_results(figured):
+    text = (figured / "figures" / "items.tex").read_text(encoding="utf-8")
+    plots = COORDINATES.findall(text)
+    assert len(plots) == 2, "one plot per version"
+    static, interactive = ([tuple(map(float, p)) for p in POINT.findall(c)] for c in plots)
+    bars = re.findall(
+        r"\\draw\[gridcolour, line width=[\d.]+pt\] \(axis cs:([\d.]+),(\d+)\)"
+        r" -- \(axis cs:([\d.]+),(\d+)\);",
+        text,
+    )
+    joined = {int(y) for _s, y, _i, _y in bars}
+    for (s, ys), (i, yi) in zip(static, interactive, strict=True):
+        row = round((ys + yi) / 2)
+        if abs(s - i) >= figures_script.OVERLAP_POINTS:
+            assert ys == yi == row and row in joined
+        else:
+            assert ys > row > yi and row not in joined
 
 
 def test_figure_1_draws_both_versions_with_the_apps_screen_code():

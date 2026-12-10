@@ -130,9 +130,10 @@
   issn = {1558-1756},
   doi = {10.1109/MCG.2015.51},
   url = {https://ieeexplore.ieee.org/document/7106391},
-  urldate = {2026-03-19},
 }
 
+% checked 2026-12-09: Crossref and Europe PMC date the issue (26.1) January 2020; the proposal
+% printed Aug. 2019, the online date. The key keeps 2019.
 @article{dimara2019,
   author = {Dimara, Evanthia and Perin, Charles},
   title = {What is Interaction for Data Visualization?},
@@ -140,8 +141,8 @@
   volume = {26},
   number = {1},
   pages = {119--129},
-  year = {2019},
-  month = aug,
+  year = {2020},
+  month = jan,
   issn = {1941-0506},
   doi = {10.1109/TVCG.2019.2934283},
   url = {https://doi.org/10.1109/TVCG.2019.2934283},
@@ -159,12 +160,13 @@
 }
 
 % note: the proposal printed the DOI as 10.1037/00332909.83.2.314; the journal's ISSN-based DOI
-% carries a hyphen (0033-2909).
+% carries a hyphen (0033-2909). checked 2026-12-09: Crossref gives issue 2 and "Anthony G.", added.
 @article{greenwald1976,
-  author = {Greenwald, Anthony},
+  author = {Greenwald, Anthony G.},
   title = {Within-subjects designs: To use or not to use?},
   journal = {Psychological Bulletin},
   volume = {83},
+  number = {2},
   pages = {314--320},
   year = {1976},
   month = mar,
@@ -191,7 +193,6 @@
   author = {{W3C Web Accessibility Initiative (WAI)}},
   title = {W3C Accessibility Standards Overview},
   url = {https://www.w3.org/WAI/standards-guidelines/},
-  urldate = {2026-04-27},
 }
 
 @misc{joshi2015,
@@ -203,15 +204,18 @@
   url = {https://journalcjast.com/index.php/CJAST/article/view/381},
 }
 
-% note: printed in the proposal as an article in the proceedings; check whether to cite it as a
-% chapter of the edited book instead.
-@article{klein2007,
+% note: printed in the proposal as an article, with the proceedings as its journal and a "Jan."
+% the book does not carry. Changed 2026-12-09 to a chapter of the edited book, from Claude's
+% knowledge of the book; the registry could not be reached that day.
+% VERIFY: editor and publisher.
+@incollection{klein2007,
   author = {Klein, Gary and others},
   title = {A data-frame theory of sensemaking},
-  journal = {Expertise out of Context: Proceedings of the Sixth International Conference on Naturalistic Decision Making},
+  booktitle = {Expertise Out of Context: Proceedings of the Sixth International Conference on Naturalistic Decision Making},
+  editor = {Hoffman, Robert R.},
+  publisher = {Lawrence Erlbaum Associates},
   pages = {113--155},
   year = {2007},
-  month = jan,
   url = {https://www.researchgate.net/publication/303171216_A_data-frame_theory_of_sensemaking},
 }
 
@@ -245,7 +249,6 @@
   month = may,
   isbn = {978-0-12-805390-4},
   url = {https://www.sciencedirect.com/book/monograph/9780128053904/research-methods-in-human-computer-interaction},
-  urldate = {2026-05-01},
 }
 
 @inproceedings{linxen2021,
@@ -323,13 +326,16 @@
   url = {https://www.nature.com/articles/s41598-022-05353-1},
 }
 
-% note: the proposal printed no proceedings title for this paper; check whether to add the
-% conference it appeared at.
+% note: the proposal printed no proceedings title for this paper, and a "Jan." the conference does
+% not carry. The proceedings added 2026-12-09, from Claude's knowledge of the paper; the registry
+% could not be reached that day. Usually cited with "vol. 5, pp. 2--4", left out until checked.
+% VERIFY: the proceedings.
 @inproceedings{pirolli2005,
   author = {Pirolli, Peter and Card, Stuart K.},
   title = {The sensemaking process and leverage points for analyst technology as identified through cognitive task analysis},
+  booktitle = {Proceedings of the International Conference on Intelligence Analysis},
+  address = {McLean, VA, USA},
   year = {2005},
-  month = jan,
   url = {https://www.researchgate.net/publication/215439203_The_sensemaking_process_and_leverage_points_for_analyst_technology_as_identified_through_cognitive_task_analysis},
 }
 
@@ -383,12 +389,12 @@
   doi = {10.1109/TVCG.2006.85},
 }
 
-% note: the DOI is the ASSETS '23 paper (the SIGACCESS conference); the proposal printed the
-% booktitle as CHI's proceedings. Check which to cite.
+% note: the proposal printed the booktitle as CHI's proceedings. checked 2026-12-09: Crossref
+% registers the DOI in ASSETS '23's proceedings (New York, NY, pages 1--16); booktitle corrected.
 @inproceedings{srinivasan2023,
   author = {Srinivasan, Arjun and others},
   title = {Azimuth: Designing Accessible Dashboards for Screen Reader Users},
-  booktitle = {Proceedings of the ACM Conference on Human Factors in Computing Systems (CHI)},
+  booktitle = {Proceedings of the 25th International ACM SIGACCESS Conference on Computers and Accessibility},
   series = {ASSETS '23},
   address = {New York, NY, USA},
   publisher = {ACM},
@@ -560,7 +566,6 @@
   year = {2023},
   month = feb,
   url = {https://www.npr.org/sections/health-shots/2023/02/10/1155790201/as-the-pandemic-ebbs-an-influential-covid-tracker-shuts-down},
-  urldate = {2026-04-27},
 }
 
 % ===== 3. New to the paper: all VERIFY =========================================================
@@ -723,7 +728,6 @@
   note = {First published 2002; modified 15 February 2008},
   year = {2008},
   url = {https://jfly.uni-koeln.de/color/},
-  urldate = {2026-11-18},
 }
 
 % VERIFY: the colour-vision simulation src/contrast.py uses.
@@ -846,7 +850,8 @@
 
 % checked 2026-11-18: Crossref; abstract through Europe PMC. Cited for its comparison of trend
 % animation with two static displays: animation was enjoyed but error-prone, least effective for
-% analysis, and small multiples the most accurate.
+% analysis, and small multiples more accurate (than the animation: the abstract does not rank it
+% against the other static display; corrected 2026-12-09, it had said "the most accurate").
 % VERIFY: a head-to-head comparison of a dynamic and a static display (prior work).
 @article{robertson2008,
   author = {Robertson, George and Fernandez, Roland and Fisher, Danyel and Lee, Bongshin and Stasko, John},

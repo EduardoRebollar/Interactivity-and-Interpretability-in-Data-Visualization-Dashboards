@@ -10,8 +10,10 @@ one float. Its caption and label live in paper/main.tex, where the author can ed
 - **Figures 2 to 4** are pgfplots, drawn by LaTeX from coordinates written here. Their text is the
   paper's own text, and no plotting library is added. Their numbers come from where numbers.tex's
   come from: significance.txt as printed, and the descriptives of scripts/paper_descriptives.py.
-  Colours are the app's own (src/config.py), checked here against white (src/contrast.py: 3:1 for
-  marks, 4.5:1 for text) and against each other under simulated colour-vision deficiency.
+  Colours are the app's own (src/config.py), with one grey for a difference of zero made from the
+  gridline's hue, checked here against white (src/contrast.py: 3:1 for marks, 4.5:1 for text) and
+  against each other under simulated colour-vision deficiency. In the dot plots each participant's
+  dot takes the colour of the version their side of zero favours, and words at each end say which.
 - **Figure 1** reads no study data. It draws item A-T6 in both versions with the app's own screen
   code, through scripts/export_questionnaire.py's renderer. Headless Chrome or Edge prints it to
   PDF, as that script prints the IRB questionnaire, so its text stays text. The paper crops each
@@ -63,12 +65,17 @@ OUT = ROOT / "paper"
 CONDITIONS = ("static", "interactive")
 
 # The colours (src/config.py): the palette's first two for the two versions, the chart's own ink,
-# axis and gridline. Checked by check_palette() before anything is drawn.
+# muted text, axis and gridline, and one grey made from the gridline's hue, darkened to a mark's
+# floor, for a difference of zero: the neutral middle between the two versions' colours. Checked by
+# check_palette() before anything is drawn.
 WHITE = "#FFFFFF"
+NEUTRAL_RATIO = 3.3  # a little over the 3:1 floor for marks
 COLOURS = {
     "staticcolour": config.SERIES_COLORS[1],  # vermillion, 3.87:1
     "interactivecolour": config.SERIES_COLORS[0],  # blue, 5.19:1
+    "neutralcolour": contrast.darken_to_ratio(config.GRIDLINE_COLOR, WHITE, NEUTRAL_RATIO),
     "inkcolour": config.TEXT_PRIMARY,
+    "mutedcolour": config.TEXT_MUTED,
     "axiscolour": config.AXIS_COLOR,
     "gridcolour": config.GRIDLINE_COLOR,  # gridlines and Figure 1's frame; exempt as in the app
 }
@@ -152,16 +159,21 @@ def check_palette() -> None:
     floors = {
         "staticcolour": contrast.GRAPHIC_MIN,
         "interactivecolour": contrast.GRAPHIC_MIN,
+        "neutralcolour": contrast.GRAPHIC_MIN,
         "inkcolour": contrast.TEXT_MIN,
+        "mutedcolour": contrast.TEXT_MIN,
         "axiscolour": contrast.TEXT_MIN,
     }
     for name, floor in floors.items():
         ratio = contrast.contrast_ratio(COLOURS[name], WHITE)
         if ratio < floor:
             raise FiguresError(f"{name} {COLOURS[name]} is {ratio:.2f}:1 on white, under {floor}")
-    apart = contrast.cvd_distance(COLOURS["staticcolour"], COLOURS["interactivecolour"])
-    if apart < config.MIN_CVD_DISTANCE:
-        raise FiguresError(f"the two versions' colours are {apart:.1f} apart in CIEDE2000")
+    marks = ("staticcolour", "interactivecolour", "neutralcolour")
+    for k, first in enumerate(marks):
+        for second in marks[k + 1 :]:
+            apart = contrast.cvd_distance(COLOURS[first], COLOURS[second])
+            if apart < config.MIN_CVD_DISTANCE:
+                raise FiguresError(f"{first} and {second} are {apart:.1f} apart in CIEDE2000")
 
 
 # --- Tables ---------------------------------------------------------------------------------------
@@ -169,17 +181,25 @@ def _row(*cells: str) -> str:
     return " & ".join(cells) + r" \\"
 
 
-def _estimate(cite: Cite, base: str, ratio: bool = False) -> str:
+def _estimate(cite: Cite, base: str, ratio: bool = False) -> tuple[str, str]:
+    """An estimate and its interval, as two cells: left-aligned, the estimates' decimal points line
+    up (each has a sign, or a times, and one digit before the point)."""
     times = r"$\times$" if ratio else ""
-    return f"{times}{cite(f'{base}/est')} {cite(f'{base}/ci')}"
+    return f"{times}{cite(f'{base}/est')}", cite(f"{base}/ci")
 
 
-def _test_labels(cite: Cite) -> dict[str, str]:
+# The column heads over _estimate's two cells.
+ESTIMATE_HEADS = ("Estimate", r"95\% CI")
+
+
+def _test_labels(cite: Cite) -> dict[str, tuple[str, str]]:
+    """Each main test's research question and outcome, in their own columns."""
     return {
-        "accuracy": "RQ1 accuracy (proportion correct)",
-        "depth": "RQ2 reasoning depth (codes per justification)",
+        "accuracy": ("RQ1", "Accuracy (proportion correct)"),
+        "depth": ("RQ2", "Reasoning depth (codes per justification)"),
         "paas": (
-            rf"RQ3 mental effort (Paas, {cite('design/paasmin')}--{cite('design/paaspoints')})"
+            "RQ3",
+            rf"Mental effort (Paas, {cite('design/paasmin')}--{cite('design/paaspoints')})",
         ),
     }
 
@@ -198,8 +218,8 @@ SECONDARY = (
 def _secondary_labels(cite: Cite) -> dict[str, str]:
     return {
         "log_time": "Time per question (ratio, interactive to static)",
-        "accuracy_answered": "Accuracy, answered questions only",
-        "accuracy_no_heard": "Accuracy, without those who had heard details",
+        "accuracy_answered": "Accuracy (proportion correct), answered questions only",
+        "accuracy_no_heard": "Accuracy (proportion correct), without those who had heard details",
         "t1_parts": f"{_label('T1')} parts score (of {cite('design/t1parts')})",
         "depth_with_t1": f"Reasoning depth, with {_label('T1')}",
         "cites_values": "Justifications citing values (share)",
@@ -229,12 +249,13 @@ def tests_table(cite: Cite, run: dict[str, dict], sig: ModuleType, prefix: dict)
     p = prefix["main"]
     lines = [
         header("The three main tests (Holm family), main analysis."),
-        r"\begin{tabular}{@{}lrlrrrrr@{}}",
+        r"\begin{tabular}{@{}llrllrrrrr@{}}",
         r"\toprule",
         _row(
+            "",
             "Outcome",
             "$n$",
-            r"Estimate [95\% CI]",
+            *ESTIMATE_HEADS,
             "$t$ (df)",
             "$p$",
             "Holm $p$",
@@ -247,9 +268,9 @@ def tests_table(cite: Cite, run: dict[str, dict], sig: ModuleType, prefix: dict)
         base = f"{p}/{outcome}"
         lines.append(
             _row(
-                labels[outcome],
+                *labels[outcome],
                 cite(f"{base}/n"),
-                _estimate(cite, base),
+                *_estimate(cite, base),
                 f"{cite(f'{base}/t')} ({cite(f'{base}/df')})",
                 cite(f"{base}/p"),
                 cite(f"{base}/holm"),
@@ -258,16 +279,14 @@ def tests_table(cite: Cite, run: dict[str, dict], sig: ModuleType, prefix: dict)
             )
         )
         if outcome == "accuracy":
+            # The same estimate in questions: a reading of the row above, not a test of its own.
             lines.append(
                 _row(
-                    rf"\quad in questions, of {cite('design/items')}",
                     "",
-                    _estimate(cite, f"{p}/accuracy/items"),
+                    rf"\quad\tablenote{{in questions, of {cite('design/items')}}}",
                     "",
-                    "",
-                    "",
-                    "",
-                    "",
+                    *_estimate(cite, f"{p}/accuracy/items"),
+                    *[""] * 5,
                 )
             )
     lines += [r"\bottomrule", r"\end{tabular}"]
@@ -281,9 +300,9 @@ def secondary_table(cite: Cite, run: dict[str, dict], sig: ModuleType, prefix: d
     secondary = [o for o in _outcomes(run, sig) if o not in sig.CONFIRMATORY]
     lines = [
         header("The secondary outcomes, main analysis: estimates, not tests of the hypotheses."),
-        r"\begin{tabular}{@{}lrlr@{}}",
+        r"\begin{tabular}{@{}lrllr@{}}",
         r"\toprule",
-        _row("Outcome", "$n$", r"Estimate [95\% CI]", "$p$"),
+        _row("Outcome", "$n$", *ESTIMATE_HEADS, "$p$"),
         r"\midrule",
     ]
     for outcome in secondary:
@@ -292,7 +311,7 @@ def secondary_table(cite: Cite, run: dict[str, dict], sig: ModuleType, prefix: d
             _row(
                 labels[outcome],
                 cite(f"{base}/n"),
-                _estimate(cite, base, ratio=outcome.startswith("log_time")),
+                *_estimate(cite, base, ratio=outcome.startswith("log_time")),
                 cite(f"{base}/p"),
             )
         )
@@ -363,27 +382,27 @@ def _same_n(cite: Cite, keys: list[str]) -> str:
 
 def items_table(cite: Cite, p: str, what: str) -> str:
     """Table: accuracy and median time by question and version, one analysis."""
+    versions = (r"\tablestatic", r"\tableinteractive")
     lines = [
         header(f"Accuracy and median time by question and version, {what}."),
-        r"\begin{tabular}{@{}llrrrrr@{}}",
+        r"\begin{tabular}{@{}lrrrrr@{}}",
         r"\toprule",
         _row(
-            "",
             "",
             "",
             r"\multicolumn{2}{c}{Correct (\%)}",
             r"\multicolumn{2}{c}{Median time (s)}",
         ),
-        r"\cmidrule(lr){4-5} \cmidrule(l){6-7}",
-        _row("Question", "Chart", "$n$", "Static", "Interactive", "Static", "Interactive"),
+        r"\cmidrule(lr){3-4} \cmidrule(l){5-6}",
+        _row("Question", "$n$", *versions, *versions),
         r"\midrule",
     ]
     for task, chart in _items():
         base = f"{p}/item/{task}"
         lines.append(
             _row(
-                _label(task),
-                chart,
+                # As Figure 3 names it: the chart type a quieter second word.
+                rf"{_label(task)}~\tablenote{{{chart}}}",
                 _same_n(cite, [f"{base}/{c}/n" for c in CONDITIONS]),
                 *(cite(f"{base}/{c}/pct") for c in CONDITIONS),
                 *(cite(f"{base}/{c}/seconds") for c in CONDITIONS),
@@ -401,7 +420,7 @@ def survey_table(cite: Cite, p: str, what: str) -> str:
         header(f"The survey, {what}: mean (SD) of each statement, and c1 and c2's counts."),
         r"\begin{tabular}{@{}lp{0.52\textwidth}rll@{}}",
         r"\toprule",
-        _row("", "Statement", "$n$", "Static", "Interactive"),
+        _row("", "Statement", "$n$", r"\tablestatic", r"\tableinteractive"),
         r"\midrule",
         rf"\multicolumn{{5}}{{@{{}}l}}{{\emph{{After each version: agreement, {scale}}}}} \\",
     ]
@@ -412,9 +431,10 @@ def survey_table(cite: Cite, p: str, what: str) -> str:
         for condition in CONDITIONS:
             if condition in conditions:
                 key = f"{base}/{condition}"
-                cells.append(f"{cite(f'{key}/mean')} ({cite(f'{key}/sd')})")
+                # The mean in ink, its SD muted beside it, so the column reads as its means.
+                cells.append(rf"{cite(f'{key}/mean')} \tablenote{{({cite(f'{key}/sd')})}}")
             else:
-                cells.append("--")
+                cells.append(r"\tablenote{--}")  # not asked after this version
         n = _same_n(cite, [f"{base}/{c}/n" for c in conditions])
         return _row(item, latex_text(statement), n, *cells)
 
@@ -434,8 +454,10 @@ def survey_table(cite: Cite, p: str, what: str) -> str:
     answers = ("controls", "nocontrols", "nodifference", "skipped")
     names = (*study_tasks.COMPARISON_OPTIONS, "Skipped")
     for item, question in study_tasks.COMPARISON_CHOICES.items():
-        counts = "; ".join(
-            f"{latex_text(name.removeprefix('The charts ')).capitalize()} {cite(f'{p}/{item}/{a}')}"
+        # Each answer a muted label and its count, a quad apart.
+        counts = r" \quad ".join(
+            rf"\tablenote{{{latex_text(name.removeprefix('The charts ')).capitalize()}}}~"
+            + cite(f"{p}/{item}/{a}")
             for name, a in zip(names, answers, strict=True)
         )
         lines.append(rf"{item} & {latex_text(question)} & & \multicolumn{{2}}{{l}}{{}} \\")
@@ -460,29 +482,63 @@ def style_tex() -> str:
         for name, value in COLOURS.items()
     )
     return (
-        header("The figures' colours (src/config.py) and their shared pgfplots style.")
+        header(
+            "The figures' and tables' colours (src/config.py), the figures' shared pgfplots style,"
+            " and the tables' rules, muted text and version keys."
+        )
         + colours
         + r"""
 \pgfplotsset{
   % The axis itself is the column's width: a figure with labels left of its axis narrows it.
+  % Axes and gridlines thin and quiet, so the marks carry the figure; ticks point out, off the data.
   paper/.style={
     scale only axis,
     width=\linewidth,
     tick label style={font=\footnotesize, color=inkcolour},
     label style={font=\footnotesize, color=inkcolour},
     legend style={font=\footnotesize, text=inkcolour, draw=none, fill=none},
-    axis line style={axiscolour},
-    tick style={axiscolour},
+    axis line style={axiscolour, line width=0.4pt},
+    tick style={axiscolour, line width=0.4pt},
+    tick align=outside,
+    major tick length=2pt,
+    grid style={gridcolour, line width=0.3pt},
     axis x line*=bottom,
     axis y line*=left,
+    y axis line style={draw=none},
+    ytick style={draw=none},
+    clip=false,
   },
   % A dot plot: no y axis; each estimate row beneath the dots carries its own label.
   paper dots/.style={
     paper,
-    y axis line style={draw=none},
     ytick=\empty,
   },
+  % An estimate: a white dot on its interval.
+  paper estimate/.style={
+    only marks, mark=*, mark size=2.4pt, inkcolour,
+    mark options={fill=white, line width=0.8pt},
+  },
 }
+\tikzset{
+  % The words at each end of a difference axis, saying which version that side favours.
+  paper side/.style={font=\scriptsize, text=mutedcolour, inner sep=0pt},
+  % The words beside an estimate row, and the estimate's 95% interval.
+  paper estimate label/.style={font=\scriptsize, text=mutedcolour, inner sep=0pt},
+  paper interval/.style={inkcolour, line width=0.8pt},
+}
+% The tables. Their bodies type no number, so every size is here. Rules a little lighter than
+% booktabs' own, as the figures' axes are; what qualifies a cell (a chart type, an SD, a label
+% before a count, a cell that does not apply) in the muted ink; and each version's key as Figure 3
+% draws it, a circle for static and a square for interactive, of about the same area.
+\setlength{\heavyrulewidth}{0.6pt}
+\setlength{\lightrulewidth}{0.4pt}
+\setlength{\cmidrulewidth}{0.4pt}
+\newcommand{\tablenote}[1]{\textcolor{mutedcolour}{#1}}
+\newcommand{\statickey}{\tikz[baseline=-0.6ex]\fill[staticcolour] (0,0) circle (1.9pt);}
+\newcommand{\interactivekey}{%
+  \tikz[baseline=-0.6ex]\fill[interactivecolour] (-1.7pt,-1.7pt) rectangle (1.7pt,1.7pt);}
+\newcommand{\tablestatic}{\statickey~Static}
+\newcommand{\tableinteractive}{\interactivekey~Interactive}
 """
     )
 
@@ -490,8 +546,43 @@ def style_tex() -> str:
 # Estimate rows, in points: their spacing and the whiskers' half-height. Each row's label sits on
 # its own line at the axis's left edge, short enough to end before any interval this study has.
 ROW_GAP_PT = 12.0
-WHISKER_PT = 1.8
+WHISKER_PT = 2.0
 ROW_LABEL = "Estimate"
+DOT_PT = 1.75  # a participant's dot's radius: a stack's dots, 4.5 pt apart, stay a hair apart
+# The words at each end sit inside the plot's top corners, in a band this tall, above the stacks on
+# their side of zero (the plot grows when a stack would reach them). Each is shorter than half the
+# axis, so the stack at zero is never under one.
+SIDE_BAND_PT = 10.0
+
+
+@dataclass(frozen=True)
+class Sides:
+    """What each side of zero means on an interactive-minus-static axis, (below zero, above zero):
+    the words at that end and the colour of its dots, the colour of the version that side favours,
+    so the words and the dots name the same version. A dot at zero is neutral."""
+
+    words: tuple[str, str]
+    colours: tuple[str, str]
+
+
+ACCURACY_SIDES = Sides(
+    ("Better with static", "Better with interactive"), ("staticcolour", "interactivecolour")
+)
+# More effort with interactive is less with static: above zero favours static.
+EFFORT_SIDES = Sides(
+    ("Less effort with interactive", "Less effort with static"),
+    ("interactivecolour", "staticcolour"),
+)
+SIDE_CLASSES = ("below", "zero", "above")
+
+
+def _side(value: int) -> str:
+    return SIDE_CLASSES[(value > 0) - (value < 0) + 1]
+
+
+def _signed(tick: int) -> str:
+    """A tick on a difference axis, its sign shown: +1, 0, -1."""
+    return f"${'+' if tick > 0 else ''}{tick}$"
 
 
 def _rows(count: int, unit_pt: float) -> list[float]:
@@ -519,17 +610,24 @@ def dot_plot(
     counts: dict[int, int],
     estimates: list[Estimate],
     xlabel: str,
+    sides: Sides,
     unit_pt: float = 4.5,
     reach: float = 0,
+    words: bool = True,
 ) -> str:
-    """Stacked dots, one per participant, and under them each estimate's 95% interval, the
-    estimate a white dot. `reach`: draw at least this far either side of zero (to line up plots
-    drawn together)."""
+    """Stacked dots, one per participant, each coloured by the version its side of zero favours,
+    and under them each estimate's 95% interval, the estimate a white dot. `reach`: draw at least
+    this far either side of zero (to line up plots drawn together). `words`: say in the plot's top
+    corners what each side means (once, for plots drawn together)."""
     reach = max([abs(v) for v in counts] + [abs(x) for e in estimates for x in e.ci95] + [1, reach])
     xmax = math.ceil(reach) + 0.5
     top = max(counts.values()) + 0.8
+    if words:
+        beside = max([n for v, n in counts.items() if v != 0] + [0])
+        top = max(top, beside + 0.8 + SIDE_BAND_PT / unit_pt)
     rows = _rows(len(estimates), unit_pt)
     bottom = _bottom(rows, unit_pt)
+    ticks = range(-math.floor(xmax), math.floor(xmax) + 1)
     lines = [
         r"\begin{tikzpicture}",
         r"\begin{axis}[",
@@ -537,17 +635,35 @@ def dot_plot(
         f"  y={coordinate(unit_pt)}pt,",
         f"  xmin={coordinate(-xmax)}, xmax={coordinate(xmax)},",
         f"  ymin={coordinate(bottom)}, ymax={coordinate(top)},",
-        f"  xtick={{{','.join(str(t) for t in range(-math.floor(xmax), math.floor(xmax) + 1))}}},",
+        f"  xtick={{{','.join(str(t) for t in ticks)}}},",
+        f"  xticklabels={{{','.join(_signed(t) for t in ticks)}}},",
         f"  xlabel={{{xlabel}}},",
         "]",
     ]
+    # No difference: a dashed rule from the top of the stacks through the estimate rows, under both.
     lines.append(
-        rf"\draw[axiscolour] (axis cs:0,{coordinate(bottom)}) -- (axis cs:0,{coordinate(top)});"
+        r"\draw[axiscolour, line width=0.4pt, dash pattern=on 1.5pt off 1.5pt]"
+        rf" (axis cs:0,{coordinate(bottom)}) -- (axis cs:0,{coordinate(top)});"
     )
-    dots = " ".join(f"({value},{k})" for value, n in counts.items() for k in range(1, n + 1))
+    below, above = sides.colours
+    classes = dict(zip(SIDE_CLASSES, (below, "neutralcolour", above), strict=True))
+    styles = ", ".join(f"{name}={{{colour}}}" for name, colour in classes.items())
+    dots = " ".join(
+        f"({value},{k}) [{_side(value)}]" for value, n in counts.items() for k in range(1, n + 1)
+    )
     lines.append(
-        r"\addplot[only marks, mark=*, mark size=1.8pt, inkcolour] coordinates {" + dots + "};"
+        rf"\addplot[scatter, only marks, mark=*, mark size={coordinate(DOT_PT)}pt,"
+        rf" scatter src=explicit symbolic, scatter/classes={{{styles}}}]"
+        " coordinates {" + dots + "};"
     )
+    if words:
+        left, right = sides.words
+        lines.append(
+            rf"\node[paper side, anchor=north west] at (rel axis cs:0,1) {{$\leftarrow$ {left}}};"
+        )
+        lines.append(
+            rf"\node[paper side, anchor=north east] at (rel axis cs:1,1) {{{right} $\rightarrow$}};"
+        )
     lines += _estimate_rows(estimates, rows, unit_pt, -xmax)
     lines += [r"\end{axis}", r"\end{tikzpicture}"]
     return "\n".join(lines) + "\n"
@@ -563,19 +679,16 @@ def _estimate_rows(
         low, high = (coordinate(x) for x in e.ci95)
         at = coordinate(y)
         lines.append(
-            r"\node[anchor=west, inner sep=1pt, xshift=1pt, fill=white, font=\footnotesize,"
-            rf" text=inkcolour] at (axis cs:{coordinate(left)},{at}) {{{e.label}}};"
+            r"\node[paper estimate label, anchor=west]"
+            rf" at (axis cs:{coordinate(left)},{at}) {{{e.label}}};"
         )
-        lines.append(rf"\draw[inkcolour] (axis cs:{low},{at}) -- (axis cs:{high},{at});")
+        lines.append(rf"\draw[paper interval] (axis cs:{low},{at}) -- (axis cs:{high},{at});")
         for x in (low, high):
             lines.append(
-                rf"\draw[inkcolour] (axis cs:{x},{coordinate(y - whisker)})"
+                rf"\draw[paper interval] (axis cs:{x},{coordinate(y - whisker)})"
                 rf" -- (axis cs:{x},{coordinate(y + whisker)});"
             )
-        lines.append(
-            r"\addplot[only marks, mark=*, mark size=2.2pt, inkcolour, mark options={fill=white,"
-            r" line width=0.8pt}] coordinates {(" + coordinate(e.est) + f",{at})}};"
-        )
+        lines.append(r"\addplot[paper estimate] coordinates {(" + coordinate(e.est) + f",{at})}};")
     return lines
 
 
@@ -601,7 +714,12 @@ def accuracy_figure(outputs: dict, run: dict[str, dict], sig: ModuleType) -> str
     return header(
         "Each participant's accuracy difference in questions (main analysis), as a count per value;"
         " the estimate with its 95% CI."
-    ) + dot_plot(counts, estimates, f"Questions correct, interactive minus static (of {items})")
+    ) + dot_plot(
+        counts,
+        estimates,
+        f"Questions correct, interactive minus static (of {items})",
+        ACCURACY_SIDES,
+    )
 
 
 def effort_figure(outputs: dict, run: dict[str, dict]) -> str:
@@ -625,7 +743,14 @@ def effort_figure(outputs: dict, run: dict[str, dict]) -> str:
             else []
         )
         plots.append(
-            dot_plot(counts, estimates, f"{title}: interactive minus static (points)", reach=reach)
+            dot_plot(
+                counts,
+                estimates,
+                f"{title}: interactive minus static (points)",
+                EFFORT_SIDES,
+                reach=reach,
+                words=measure == "paas",  # said once, above the first; the second means the same
+            )
         )
     return (
         header(
@@ -638,47 +763,75 @@ def effort_figure(outputs: dict, run: dict[str, dict]) -> str:
     )
 
 
+# Figure 3's rows: two results closer than this (percentage points) would overlap, so they are
+# drawn a little above and below their row, unjoined, instead of side by side on it.
+OVERLAP_POINTS = 3.0
+DODGE_ROWS = 0.17
+
+
+def dodges(static: float, interactive: float) -> dict[str, float]:
+    """Each version's offset from its row: none, unless the two marks would overlap."""
+    if abs(static - interactive) >= OVERLAP_POINTS:
+        return {"static": 0.0, "interactive": 0.0}
+    return {"static": DODGE_ROWS, "interactive": -DODGE_ROWS}
+
+
 def items_figure(analysis) -> str:
-    """Figure: accuracy by item and version (main analysis), as dots, T1 at the top, the versions
-    a little apart so equal values stay visible."""
+    """Figure: accuracy by item and version (main analysis), T1 at the top. Each row's two results
+    are joined by a bar, so the change reads as its length; two results too close to tell apart
+    side by side are drawn a little apart, above and below the row."""
     by_item = study_report.by_item(analysis.tasks)
     correct = {
         (task, condition): float(row["correct"]) * 100
         for (task, _chart, _kind, condition), row in by_item.iterrows()
     }
     items = _items()
-    offsets = {"static": 0.15, "interactive": -0.15}
     styles = {
-        "static": "mark=*, mark size=2.2pt, staticcolour",
-        "interactive": "mark=square*, mark size=2pt, interactivecolour",
+        "static": "mark=*, mark size=2.4pt, staticcolour",
+        "interactive": "mark=square*, mark size=2.1pt, interactivecolour",
     }
-    # T1 at the top: item k sits at y = len - k + 1.
-    labels = ",".join(f"{{{_label(task)} {chart}}}" for task, chart in reversed(items))
+    # T1 at the top: item k sits at y = len - k + 1. The chart type is a quieter second word.
+    labels = ",".join(
+        rf"{{{_label(task)}~\textcolor{{mutedcolour}}{{{chart}}}}}"
+        for task, chart in reversed(items)
+    )
     lines = [
         header("Accuracy by question and version (main analysis)."),
         r"\begin{tikzpicture}",
         r"\begin{axis}[",
         r"  paper,",
-        r"  width=\linewidth-56pt,",
+        r"  width=\linewidth-60pt,",
         r"  y=13pt,",
-        r"  xmin=-2, xmax=102, xtick={0,20,...,100},",
+        r"  xmin=0, xmax=100, xtick={0,20,...,100},",
         f"  ymin=0.4, ymax={len(items) + 0.6},",
         f"  ytick={{1,...,{len(items)}}},",
         f"  yticklabels={{{labels}}},",
-        r"  ytick style={draw=none},",
-        r"  xmajorgrids, grid style={gridcolour},",
+        r"  xmajorgrids,",
         r"  xlabel={Correct (\%)},",
-        r"  legend style={at={(0.5,1.03)}, anchor=south,"
-        r" /tikz/every even column/.append style={column sep=8pt}}, legend columns=2,",
+        r"  legend style={at={(0.5,1.02)}, anchor=south,"
+        r" /tikz/every even column/.append style={column sep=10pt}}, legend columns=2,",
         "]",
     ]
+    rows = []
+    for k, (task, _chart) in enumerate(items, start=1):
+        y = len(items) - k + 1
+        values = {condition: correct[(task, condition)] for condition in CONDITIONS}
+        rows.append((y, values, dodges(values["static"], values["interactive"])))
+    # The bars first, under the marks.
+    for y, values, offset in rows:
+        if any(offset.values()):
+            continue
+        ends = " -- ".join(f"(axis cs:{coordinate(values[c])},{y})" for c in CONDITIONS)
+        lines.append(rf"\draw[gridcolour, line width=1.6pt] {ends};")
     for condition in CONDITIONS:
         points = " ".join(
-            f"({coordinate(correct[(task, condition)])},"
-            f"{coordinate(len(items) - k + 1 + offsets[condition])})"
-            for k, (task, _chart) in enumerate(items, start=1)
+            f"({coordinate(values[condition])},{coordinate(y + offset[condition])})"
+            for y, values, offset in rows
         )
-        lines.append(rf"\addplot[only marks, {styles[condition]}] coordinates {{{points}}};")
+        lines.append(
+            rf"\addplot[only marks, {styles[condition]},"
+            rf" mark options={{draw=white, line width=0.4pt}}] coordinates {{{points}}};"
+        )
         lines.append(rf"\addlegendentry{{{condition.capitalize()}}}")
     lines += [r"\end{axis}", r"\end{tikzpicture}"]
     return "\n".join(lines) + "\n"
