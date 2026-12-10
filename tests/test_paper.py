@@ -816,8 +816,8 @@ def test_numbers_refuse_what_the_descriptives_refuse(built, tmp_path, capsys):
 
 
 # --- scripts/paper_figures.py: paper/tables/ and paper/figures/ --------------------------------
-TABLES = ("tests", "secondary", "exclusions", "items", "items-pre", "survey", "survey-pre")
-DRAWN = ("style", "accuracy", "effort", "items", "time")
+TABLES = ("tests", "secondary", "exclusions", "items", "survey")
+DRAWN = ("style", "accuracy", "effort", "items")
 COORDINATES = re.compile(r"coordinates \{([^}]*)\}")
 POINT = re.compile(r"\((-?[\d.]+),(-?[\d.]+)\)")
 
@@ -879,11 +879,12 @@ def test_tables_cite_only_numbers_numbers_tex_defines_and_type_none(figured, num
             body = re.sub(pattern, "", body)
         typed = re.findall(r".{0,20}\d", body)
         assert not typed, f"{name} types a number: {typed}"
-    # Each analysis's table cites its own keys only.
-    for name in ("items", "survey"):
-        main = (figured / "tables" / f"{name}.tex").read_text(encoding="utf-8")
-        pre = (figured / "tables" / f"{name}-pre.tex").read_text(encoding="utf-8")
-        assert not re.search(r"\\stat\{pre/", main) and not re.search(r"\\stat\{main/", pre)
+    # The paper reports the main analysis alone (2026-12-09): no table cites the pre-registered one.
+    for name in TABLES:
+        text = (figured / "tables" / f"{name}.tex").read_text(encoding="utf-8")
+        assert not re.search(r"\\stat\{pre/", text), name
+    assert not (figured / "tables" / "items-pre.tex").exists()
+    assert not (figured / "tables" / "survey-pre.tex").exists()
 
 
 def test_figures_carry_no_text_no_id_and_count_people_per_value(figured, built):
@@ -900,11 +901,9 @@ def test_figures_carry_no_text_no_id_and_count_people_per_value(figured, built):
         stacks.setdefault(float(x), []).append(int(y))
     assert all(ys == list(range(1, len(ys) + 1)) for ys in stacks.values())
     assert len(dots) == run["main"]["n"]
-    # The time ratios: one per participant with a time, sorted by value, so no row is a person's.
-    drawn = COORDINATES.search(generated["figures/time.tex"])[1]
-    ratios = [float(x) for x, _ in POINT.findall(drawn)]
-    assert ratios == sorted(ratios)
-    assert len(ratios) == int(run["main"]["outcomes"]["log_time"]["n"])
+    # The time figure was dropped (2026-12-09): time per question is in the secondary table.
+    assert "figures/time.tex" not in generated
+    assert not (figured / "figures" / "time.tex").exists()
     # The estimates drawn are the run's, as printed.
     items = run["main"]["lines"]["items"]
     assert f"coordinates {{({float(items['est']):g}," in generated["figures/accuracy.tex"]

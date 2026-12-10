@@ -232,21 +232,23 @@ script refuses to write if `numbers.tex` is not current. Figures are pgfplots, d
 coordinates the script writes, so their text is real text and no Python plotting library is added.
 Colours come from `src/config.py` (static `#D55E00`, interactive `#0072B2`, ink `#241C18`, grid
 `#BBAEA4`), each checked against white by `src/contrast.py` (3:1 for marks, 4.5:1 for text). Each
-gives the main analysis and, where the rules call for it, the pre-registered analysis beside it;
-Tables 4 and 5 as pre-registered are in Appendix C. Figure 1 is printed by headless Chrome from the
+gives the main analysis alone (Eduardo, 2026-12-09: the paper does not report the analysis as
+pre-registered, and Appendix C, its Tables 4 and 5, was removed). Figure 1 is printed by headless Chrome from the
 app's own screen code (`--versions-only` needs no study data). LaTeX numbers floats by position,
 so the deviations table is Table 1 in the PDF and the rest follow from there.
 
 | | Shows | From |
 |---|---|---|
-| Table 1 | The three main tests, both analyses: n, estimate (95% CI), t (df), p, Holm p, Wilcoxon p, dz | `significance.txt` |
-| Table 2 | The secondaries, both analyses: estimate (95% CI), p, no Holm column; headed "exploratory" | `significance.txt` |
-| Table 3 | Exclusions by rule, both analyses | `paper_descriptives` report tables |
-| Table 4 | Accuracy (% correct) and median time by item and condition, main analysis (as pre-registered in Appendix C) | `report_main.txt` tables |
+| Table 1 | The three main tests, main analysis: n, estimate (95% CI), t (df), p, Holm p, Wilcoxon p, dz | `significance.txt` |
+| Table 2 | The secondaries, main analysis: estimate (95% CI), p, no Holm column; headed "exploratory" | `significance.txt` |
+| Table 3 | Exclusions by rule, main analysis | `paper_descriptives` report tables |
+| Table 4 | Accuracy (% correct) and median time by item and condition, main analysis | `report_main.txt` tables |
 | Table 5 | The survey: a1–a9 by condition, b1–b4, c1 and c2 counts | report tables |
 | Table 6 | The deviations (hand-written, not generated; `paper/deviations.md` mirrors it) | `main.tex` |
 | Figure 1 | One item in both versions, as participants saw it (a screenshot of A-T6 from `/preview` in headless Chrome) | the app |
 | Figure 2 | Each participant's accuracy difference in items, with the estimate and its 95% CI | `differences_by_participant.csv`, `significance.txt` |
 | Figure 3 | Paas and a7 per participant, static against interactive, with Paas's estimate and CI | `scores.csv`, `paas_a7_pairs.csv` |
 | Figure 4 | Accuracy by item and condition, as dots | report tables |
-| Figure 5 | Each participant's time ratio on a log scale, with the estimate and CI, marked exploratory | `differences_by_participant.csv` |
+
+The time figure (each participant's time ratio on a log scale) was dropped on 2026-12-09 (Eduardo);
+time per question is in Table 2.

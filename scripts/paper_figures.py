@@ -7,7 +7,7 @@ one float. Its caption and label live in paper/main.tex, where the author can ed
   same digits from paper/numbers.tex. The script first checks that numbers.tex is what
   scripts/paper_numbers.py writes from these same files, and refuses if it is not. It also checks
   that every key a table cites is defined.
-- **Figures 2 to 5** are pgfplots, drawn by LaTeX from coordinates written here. Their text is the
+- **Figures 2 to 4** are pgfplots, drawn by LaTeX from coordinates written here. Their text is the
   paper's own text, and no plotting library is added. Their numbers come from where numbers.tex's
   come from: significance.txt as printed, and the descriptives of scripts/paper_descriptives.py.
   Colours are the app's own (src/config.py), checked here against white (src/contrast.py: 3:1 for
@@ -17,9 +17,12 @@ one float. Its caption and label live in paper/main.tex, where the author can ed
   PDF, as that script prints the IRB questionnaire, so its text stays text. The paper crops each
   page to the chart's card. Chrome measures the card first, at the size it then prints.
 
-No table or figure carries a participant ID. The dot plots give a count for each value, and the
-time figure gives each participant's ratio sorted by value, so no two files can be joined row by
-row. Like paper_numbers.py, it runs no test.
+Every table and figure shows the main analysis alone (Eduardo, 2026-12-09): the paper does not
+report the analysis as pre-registered, and its appendix tables (items-pre, survey-pre) went with
+Appendix C. The time figure was dropped the same day; time per question is in the secondary table.
+
+No table or figure carries a participant ID. The dot plots give a count for each value, so no two
+files can be joined row by row. Like paper_numbers.py, it runs no test.
 
 Usage:
     uv run python scripts/paper_figures.py                 # every table and figure
@@ -58,11 +61,6 @@ NUMBERS_SCRIPT = ROOT / "scripts" / "paper_numbers.py"
 QUESTIONNAIRE = ROOT / "scripts" / "export_questionnaire.py"
 OUT = ROOT / "paper"
 CONDITIONS = ("static", "interactive")
-ANALYSIS_TITLES = {
-    "main": "Main analysis: participant 19 reinstated",
-    "preregistered": "As pre-registered: without participant 19",
-}
-ROW_TITLES = {"main": "Main", "preregistered": "As pre-registered"}
 
 # The colours (src/config.py): the palette's first two for the two versions, the chart's own ink,
 # axis and gridline. Checked by check_palette() before anything is drawn.
@@ -199,8 +197,8 @@ SECONDARY = (
 
 def _secondary_labels(cite: Cite) -> dict[str, str]:
     return {
-        "log_time": "Time per item (ratio, interactive to static)",
-        "accuracy_answered": "Accuracy, answered items only",
+        "log_time": "Time per question (ratio, interactive to static)",
+        "accuracy_answered": "Accuracy, answered questions only",
         "accuracy_no_heard": "Accuracy, without those who had heard details",
         "t1_parts": f"{_label('T1')} parts score (of {cite('design/t1parts')})",
         "depth_with_t1": f"Reasoning depth, with {_label('T1')}",
@@ -225,11 +223,12 @@ def _outcomes(run: dict[str, dict], sig: ModuleType) -> list[str]:
 
 
 def tests_table(cite: Cite, run: dict[str, dict], sig: ModuleType, prefix: dict) -> str:
-    """Table: the three main tests, both analyses."""
+    """Table: the three main tests, main analysis."""
     labels = _test_labels(cite)
     _outcomes(run, sig)
+    p = prefix["main"]
     lines = [
-        header("The three main tests (Holm family), both analyses."),
+        header("The three main tests (Holm family), main analysis."),
         r"\begin{tabular}{@{}lrlrrrrr@{}}",
         r"\toprule",
         _row(
@@ -244,70 +243,59 @@ def tests_table(cite: Cite, run: dict[str, dict], sig: ModuleType, prefix: dict)
         ),
         r"\midrule",
     ]
-    for k, name in enumerate(prefix):
-        p = prefix[name]
-        if k:
-            lines.append(r"\addlinespace")
-        lines.append(rf"\multicolumn{{8}}{{@{{}}l}}{{\emph{{{ANALYSIS_TITLES[name]}}}}} \\")
-        for outcome in sig.CONFIRMATORY:
-            base = f"{p}/{outcome}"
+    for outcome in sig.CONFIRMATORY:
+        base = f"{p}/{outcome}"
+        lines.append(
+            _row(
+                labels[outcome],
+                cite(f"{base}/n"),
+                _estimate(cite, base),
+                f"{cite(f'{base}/t')} ({cite(f'{base}/df')})",
+                cite(f"{base}/p"),
+                cite(f"{base}/holm"),
+                cite(f"{base}/wilcoxon"),
+                cite(f"{base}/dz"),
+            )
+        )
+        if outcome == "accuracy":
             lines.append(
                 _row(
-                    labels[outcome],
-                    cite(f"{base}/n"),
-                    _estimate(cite, base),
-                    f"{cite(f'{base}/t')} ({cite(f'{base}/df')})",
-                    cite(f"{base}/p"),
-                    cite(f"{base}/holm"),
-                    cite(f"{base}/wilcoxon"),
-                    cite(f"{base}/dz"),
+                    rf"\quad in questions, of {cite('design/items')}",
+                    "",
+                    _estimate(cite, f"{p}/accuracy/items"),
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
                 )
             )
-            if outcome == "accuracy":
-                lines.append(
-                    _row(
-                        rf"\quad in items, of {cite('design/items')}",
-                        "",
-                        _estimate(cite, f"{p}/accuracy/items"),
-                        "",
-                        "",
-                        "",
-                        "",
-                        "",
-                    )
-                )
     lines += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lines) + "\n"
 
 
 def secondary_table(cite: Cite, run: dict[str, dict], sig: ModuleType, prefix: dict) -> str:
-    """Table: the secondary outcomes, both analyses side by side. No Holm column: none of them is
-    a test of a hypothesis, whatever its p."""
+    """Table: the secondary outcomes, main analysis. No Holm column: none of them is a test of a
+    hypothesis, whatever its p."""
     labels = _secondary_labels(cite)
     secondary = [o for o in _outcomes(run, sig) if o not in sig.CONFIRMATORY]
-    names = list(prefix)
     lines = [
-        header("The secondary outcomes, both analyses: estimates, not tests of the hypotheses."),
-        r"\begin{tabular}{@{}lrlrrlr@{}}",
+        header("The secondary outcomes, main analysis: estimates, not tests of the hypotheses."),
+        r"\begin{tabular}{@{}lrlr@{}}",
         r"\toprule",
-        _row(
-            "",
-            *(rf"\multicolumn{{3}}{{c}}{{{ROW_TITLES[name]}}}" for name in names),
-        ),
-        r"\cmidrule(lr){2-4} \cmidrule(l){5-7}",
-        _row("Outcome", *(["$n$", r"Estimate [95\% CI]", "$p$"] * len(names))),
+        _row("Outcome", "$n$", r"Estimate [95\% CI]", "$p$"),
         r"\midrule",
     ]
     for outcome in secondary:
-        cells = [labels[outcome]]
-        for name in names:
-            base = f"{prefix[name]}/{outcome}"
-            cells += [
+        base = f"{prefix['main']}/{outcome}"
+        lines.append(
+            _row(
+                labels[outcome],
                 cite(f"{base}/n"),
                 _estimate(cite, base, ratio=outcome.startswith("log_time")),
                 cite(f"{base}/p"),
-            ]
-        lines.append(_row(*cells))
+            )
+        )
     lines += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lines) + "\n"
 
@@ -326,7 +314,7 @@ def _exclusion_labels(cite: Cite) -> dict[str, str]:
 
 
 def exclusions_table(cite: Cite, analyses: dict, prefix: dict) -> str:
-    """Table: each pre-registered exclusion rule, in the order it runs, for both analyses."""
+    """Table: each exclusion rule, fixed before collection, in the order it runs, main analysis."""
     labels = _exclusion_labels(cite)
     rules = {name: [e.rule for e in analyses[name].exclusions] for name in prefix}
     order = rules["main"]
@@ -336,24 +324,18 @@ def exclusions_table(cite: Cite, analyses: dict, prefix: dict) -> str:
     if unknown:
         raise FiguresError(f"no label for the exclusion rules {unknown}")
     lines = [
-        header("The pre-registered exclusions, in the order they run, for both analyses."),
-        r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.42\linewidth}"
-        r">{\raggedright\arraybackslash}p{0.22\linewidth}rr@{}}",
+        header("The exclusion rules, in the order they run, main analysis."),
+        r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.5\linewidth}"
+        r">{\raggedright\arraybackslash}p{0.24\linewidth}r@{}}",
         r"\toprule",
-        _row("Rule", "Removes from", "Main", "Pre-reg."),
+        _row("Rule", "Removes from", "Removed"),
         r"\midrule",
     ]
     for exclusion in analyses["main"].exclusions:
         if exclusion.kind not in EXCLUSION_SCOPE:
             raise FiguresError(f"{exclusion.rule} is of an unknown kind, {exclusion.kind}")
-        cells = [labels[exclusion.rule], EXCLUSION_SCOPE[exclusion.kind]]
-        for name in prefix:
-            base = f"{prefix[name]}/excl/{exclusion.rule}"
-            cell = cite(f"{base}/rows")
-            if exclusion.unit in ("participant", "session"):
-                cell += f" ({cite(f'{base}/{exclusion.unit}s')})"
-            cells.append(cell)
-        lines.append(_row(*cells))
+        cell = cite(f"{prefix['main']}/excl/{exclusion.rule}/rows")
+        lines.append(_row(labels[exclusion.rule], EXCLUSION_SCOPE[exclusion.kind], cell))
     lines += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lines) + "\n"
 
@@ -380,9 +362,9 @@ def _same_n(cite: Cite, keys: list[str]) -> str:
 
 
 def items_table(cite: Cite, p: str, what: str) -> str:
-    """Table: accuracy and median time by item and version, one analysis."""
+    """Table: accuracy and median time by question and version, one analysis."""
     lines = [
-        header(f"Accuracy and median time by item and version, {what}."),
+        header(f"Accuracy and median time by question and version, {what}."),
         r"\begin{tabular}{@{}llrrrrr@{}}",
         r"\toprule",
         _row(
@@ -393,7 +375,7 @@ def items_table(cite: Cite, p: str, what: str) -> str:
             r"\multicolumn{2}{c}{Median time (s)}",
         ),
         r"\cmidrule(lr){4-5} \cmidrule(l){6-7}",
-        _row("Item", "Chart", "$n$", "Static", "Interactive", "Static", "Interactive"),
+        _row("Question", "Chart", "$n$", "Static", "Interactive", "Static", "Interactive"),
         r"\midrule",
     ]
     for task, chart in _items():
@@ -462,7 +444,7 @@ def survey_table(cite: Cite, p: str, what: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-# --- Figures 2 to 5 -------------------------------------------------------------------------------
+# --- Figures 2 to 4 -------------------------------------------------------------------------------
 @dataclass(frozen=True)
 class Estimate:
     """One row under a dot plot: an estimate and its 95% CI."""
@@ -509,7 +491,7 @@ def style_tex() -> str:
 # its own line at the axis's left edge, short enough to end before any interval this study has.
 ROW_GAP_PT = 12.0
 WHISKER_PT = 1.8
-ROW_LABELS = {"main": "Main", "preregistered": "Pre-reg."}
+ROW_LABEL = "Estimate"
 
 
 def _rows(count: int, unit_pt: float) -> list[float]:
@@ -597,34 +579,34 @@ def _estimate_rows(
     return lines
 
 
-def _row_label(name: str, n: str) -> str:
-    return f"{ROW_LABELS[name]} ($n={n}$)"
+def _row_label(n: str) -> str:
+    return f"{ROW_LABEL} ($n={n}$)"
 
 
 def accuracy_figure(outputs: dict, run: dict[str, dict], sig: ModuleType) -> str:
-    """Figure: each participant's accuracy difference in items (main analysis), with each
-    analysis's estimate and its 95% CI."""
+    """Figure: each participant's accuracy difference in items, with the estimate and its 95% CI
+    (main analysis)."""
     items = sig.ITEMS_PER_CONDITION
     diffs = outputs["differences_by_participant.csv"]
     mine = diffs[(diffs["analysis"] == "main") & (diffs["outcome"] == "accuracy")]
     counts = stacked(mine["d"].astype(float) * items, "accuracy")
+    block = run["main"]
     estimates = [
         Estimate(
-            _row_label(name, block["outcomes"]["accuracy"]["n"]),
+            _row_label(block["outcomes"]["accuracy"]["n"]),
             float(block["lines"]["items"]["est"]),
             _ci(block["lines"]["items"]),
         )
-        for name, block in run.items()
     ]
     return header(
-        "Each participant's accuracy difference in items (main analysis), as a count per value;"
-        " each analysis's estimate with its 95% CI."
-    ) + dot_plot(counts, estimates, f"Items correct, interactive minus static (of {items})")
+        "Each participant's accuracy difference in questions (main analysis), as a count per value;"
+        " the estimate with its 95% CI."
+    ) + dot_plot(counts, estimates, f"Questions correct, interactive minus static (of {items})")
 
 
 def effort_figure(outputs: dict, run: dict[str, dict]) -> str:
-    """Figure: each participant's change in Paas and in a7 (main analysis), Paas with each
-    analysis's estimate and 95% CI. a7 is descriptive, so it has no interval."""
+    """Figure: each participant's change in Paas and in a7 (main analysis), Paas with the estimate
+    and its 95% CI. a7 is descriptive, so it has no interval."""
     pairs = outputs["paas_a7_pairs.csv"]
     mine = pairs[pairs["analysis"] == "main"]
     wide = mine.pivot(index="participant_id", columns="condition", values=["paas", "a7"])
@@ -633,18 +615,12 @@ def effort_figure(outputs: dict, run: dict[str, dict]) -> str:
         for measure in ("paas", "a7")
     }
     reach = max(float(change.abs().max()) for change in changes.values())
+    paas = run["main"]["outcomes"]["paas"]
     plots = []
     for measure, title in (("paas", "Paas mental effort"), ("a7", "a7 agreement")):
         counts = stacked(changes[measure], measure)
         estimates = (
-            [
-                Estimate(
-                    _row_label(name, block["outcomes"]["paas"]["n"]),
-                    float(block["outcomes"]["paas"]["effect"]),
-                    _ci(block["outcomes"]["paas"]),
-                )
-                for name, block in run.items()
-            ]
+            [Estimate(_row_label(paas["n"]), float(paas["effect"]), _ci(paas))]
             if measure == "paas"
             else []
         )
@@ -654,63 +630,12 @@ def effort_figure(outputs: dict, run: dict[str, dict]) -> str:
     return (
         header(
             "Each participant's change in Paas and in a7 (main analysis), as a count per value;"
-            " Paas with each analysis's estimate and 95% CI. a7 is descriptive: no interval."
+            " Paas with the estimate and its 95% CI. a7 is descriptive: no interval."
         )
         + plots[0]
         + "\n\\medskip\n\n"
         + plots[1]
     )
-
-
-TIME_TICKS = (0.25, 0.33, 0.5, 0.67, 1, 1.5, 2, 3, 4)
-
-
-def time_figure(outputs: dict, run: dict[str, dict]) -> str:
-    """Figure: each participant's time ratio (main analysis), sorted, on a log scale, with each
-    analysis's estimate and 95% CI. Exploratory."""
-    diffs = outputs["differences_by_participant.csv"]
-    mine = diffs[(diffs["analysis"] == "main") & (diffs["outcome"] == "log_time")]
-    ratios = sorted(math.exp(float(d)) for d in mine["d"])
-    estimates = [
-        Estimate(
-            _row_label(name, block["outcomes"]["log_time"]["n"]),
-            float(block["outcomes"]["log_time"]["effect"].lstrip("x")),
-            _ci(block["outcomes"]["log_time"]),
-        )
-        for name, block in run.items()
-    ]
-    unit_pt = 3.2
-    rows = _rows(len(estimates), unit_pt)
-    bottom, top = _bottom(rows, unit_pt), len(ratios) + 0.8
-    low = min(ratios + [e.ci95[0] for e in estimates]) / 1.1
-    high = max(ratios + [e.ci95[1] for e in estimates]) * 1.1
-    ticks = [t for t in TIME_TICKS if low <= t <= high]
-    lines = [
-        header(
-            "Exploratory. Each participant's time ratio, interactive to static (main analysis),"
-            " sorted by value; each analysis's estimate and 95% CI."
-        ),
-        r"\begin{tikzpicture}",
-        r"\begin{axis}[",
-        r"  paper dots,",
-        r"  xmode=log,",
-        f"  y={coordinate(unit_pt)}pt,",
-        f"  xmin={coordinate(low)}, xmax={coordinate(high)},",
-        f"  ymin={coordinate(bottom)}, ymax={coordinate(top)},",
-        f"  xtick={{{','.join(coordinate(t) for t in ticks)}}},",
-        f"  xticklabels={{{','.join(coordinate(t) for t in ticks)}}},",
-        r"  minor xtick={},",
-        r"  xlabel={Time per item, interactive $\div$ static (log scale)},",
-        "]",
-        rf"\draw[axiscolour] (axis cs:1,{coordinate(bottom)}) -- (axis cs:1,{coordinate(top)});",
-        r"\addplot[only marks, mark=*, mark size=1.5pt, inkcolour] coordinates {"
-        + " ".join(f"({coordinate(r)},{k})" for k, r in enumerate(ratios, start=1))
-        + "};",
-        *_estimate_rows(estimates, rows, unit_pt, low),
-        r"\end{axis}",
-        r"\end{tikzpicture}",
-    ]
-    return "\n".join(lines) + "\n"
 
 
 def items_figure(analysis) -> str:
@@ -730,7 +655,7 @@ def items_figure(analysis) -> str:
     # T1 at the top: item k sits at y = len - k + 1.
     labels = ",".join(f"{{{_label(task)} {chart}}}" for task, chart in reversed(items))
     lines = [
-        header("Accuracy by item and version (main analysis)."),
+        header("Accuracy by question and version (main analysis)."),
         r"\begin{tikzpicture}",
         r"\begin{axis}[",
         r"  paper,",
@@ -909,7 +834,7 @@ def draw_versions(browser: str, out: Path, questionnaire: ModuleType) -> dict[st
 
 # --- Assembling and writing -----------------------------------------------------------------------
 def build(inputs, sig: ModuleType, pdesc: ModuleType, pnum: ModuleType, numbers_tex: str) -> dict:
-    """Every table and Figures 2 to 5, as {path under paper/: text}, once every check passes."""
+    """Every table and Figures 2 to 4, as {path under paper/: text}, once every check passes."""
     check_palette()
     analyses = pdesc.build_analyses(inputs, sig)
     outputs = pdesc.build(inputs, sig)
@@ -920,20 +845,17 @@ def build(inputs, sig: ModuleType, pdesc: ModuleType, pnum: ModuleType, numbers_
             "run it first"
         )
     cite, run, prefix = Cite(numbers.values), inputs.significance, pnum.PREFIX
-    main, pre = (prefix[name] for name in ("main", "preregistered"))
+    main = prefix["main"]
     return {
         "tables/tests.tex": tests_table(cite, run, sig, prefix),
         "tables/secondary.tex": secondary_table(cite, run, sig, prefix),
         "tables/exclusions.tex": exclusions_table(cite, analyses, prefix),
         "tables/items.tex": items_table(cite, main, "main analysis"),
-        "tables/items-pre.tex": items_table(cite, pre, "as pre-registered"),
         "tables/survey.tex": survey_table(cite, main, "main analysis"),
-        "tables/survey-pre.tex": survey_table(cite, pre, "as pre-registered"),
         "figures/style.tex": style_tex(),
         "figures/accuracy.tex": accuracy_figure(outputs, run, sig),
         "figures/effort.tex": effort_figure(outputs, run),
         "figures/items.tex": items_figure(analyses["main"]),
-        "figures/time.tex": time_figure(outputs, run),
     }
 
 

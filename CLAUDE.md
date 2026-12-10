@@ -1471,6 +1471,12 @@ context cheap and the reports as long as they need to be.
 - 2026-11-22 — **The paper does not report the equivalence test** (Eduardo): accuracy is a
   difference not detected, and the TOST is future work. The notebook and §7 keep it as it ran,
   annotated. It is deviation 11 (`paper/deviations.md`, §10), and `numbers.tex` carries no key of it.
+- 2026-12-09 — **The paper's Results and Conclusion report the main analysis only** (Eduardo),
+  though `study-design.md` §7 says every main result is reported both ways. The tests, secondary
+  and exclusions tables and the figures are generated main-only (`paper_figures.py`). The time
+  figure was dropped the same day; time per question is in the secondary table.
+  Appendix C (its items and survey tables, as pre-registered) was removed the same day, so the
+  paper reports the pre-registered analysis nowhere.
 
 ## Open questions
 
