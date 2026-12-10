@@ -4,13 +4,13 @@
 % Three groups:
 %   1. The proposal's 37 references (paper/sources/), as the proposal printed them. A "% note" marks
 %      where an entry corrects a visible error in that printing.
-%   2. References from the ethics paper that the proposal did not cite: % VERIFY.
-%   3. References new to the paper: % VERIFY.
-% Every % VERIFY stays until Eduardo has checked the entry against the source itself.
+%   2. References from the ethics paper that the proposal did not cite.
+%   3. References new to the paper.
 %
-% Claude checked every % VERIFY entry on 2026-11-18: against its DOI's registry record (Crossref, or
-% DataCite for moses2017), or, without a DOI, against the source's own page. Corrections are noted
-% at each entry ("checked 2026-11-18"); an entry without such a note matched.
+% Claude checked every entry in groups 2 and 3 on 2026-11-18: against its DOI's registry record
+% (Crossref, or DataCite for moses2017), or, without a DOI, against the source's own page.
+% Corrections are noted at each entry ("checked 2026-11-18"); an entry without such a note matched.
+% The % VERIFY markers, and ten entries the paper did not cite, were removed on 2026-12-10 (Eduardo).
 
 % ===== 1. From the proposal ======================================================================
 
@@ -207,7 +207,6 @@
 % note: printed in the proposal as an article, with the proceedings as its journal and a "Jan."
 % the book does not carry. Changed 2026-12-09 to a chapter of the edited book, from Claude's
 % knowledge of the book; the registry could not be reached that day.
-% VERIFY: editor and publisher.
 @incollection{klein2007,
   author = {Klein, Gary and others},
   title = {A data-frame theory of sensemaking},
@@ -329,7 +328,6 @@
 % note: the proposal printed no proceedings title for this paper, and a "Jan." the conference does
 % not carry. The proceedings added 2026-12-09, from Claude's knowledge of the paper; the registry
 % could not be reached that day. Usually cited with "vol. 5, pp. 2--4", left out until checked.
-% VERIFY: the proceedings.
 @inproceedings{pirolli2005,
   author = {Pirolli, Peter and Card, Stuart K.},
   title = {The sensemaking process and leverage points for analyst technology as identified through cognitive task analysis},
@@ -465,26 +463,8 @@
   doi = {10.1109/TVCG.2020.3030459},
 }
 
-% ===== 2. From the ethics paper, not in the proposal: all VERIFY ================================
+% ===== 2. From the ethics paper, not in the proposal =============================================
 
-% checked 2026-11-18: Crossref confirms Patterns (the ethics paper printed no journal title) and
-% gives the article number, added as eid.
-% VERIFY
-@article{allen2021,
-  author = {Allen, Louis and others},
-  title = {Data visualization for Industry 4.0: A stepping-stone toward a digital future, bridging the gap between academia and industry},
-  journal = {Patterns},
-  volume = {2},
-  number = {5},
-  eid = {100266},
-  year = {2021},
-  month = may,
-  issn = {2666-3899},
-  doi = {10.1016/j.patter.2021.100266},
-  url = {https://www.cell.com/patterns/abstract/S2666-3899(21)00092-1},
-}
-
-% VERIFY
 @book{costanzachock2020,
   author = {Costanza-Chock, Sasha},
   title = {Design Justice: Community-Led Practices to Build the Worlds We Need},
@@ -500,7 +480,6 @@
 % has a dot (DataCite). Booktitle, editors and the title's lower-case "directed" are from the
 % Eurographics Digital Library's own record (the ethics paper printed PacificVis as the booktitle and
 % EuroVis '17 as the series). That record gives no pages: 17--19 is unconfirmed.
-% VERIFY
 @inproceedings{moses2017,
   author = {Moses, Ricarda and others},
   title = {Evaluating Cognitive Load: Force-directed Layout vs. Chord Layout},
@@ -514,68 +493,13 @@
   url = {https://doi.org/10.2312/eurp.20171158},
 }
 
-% checked 2026-11-18: the month was oct; Crossref dates the issue November 2009.
-% VERIFY
-@article{munzner2009,
-  author = {Munzner, Tamara},
-  title = {A Nested Model for Visualization Design and Validation},
-  journal = {IEEE Transactions on Visualization and Computer Graphics},
-  volume = {15},
-  number = {6},
-  pages = {921--928},
-  year = {2009},
-  month = nov,
-  issn = {1941-0506},
-  doi = {10.1109/TVCG.2009.111},
-  url = {https://ieeexplore.ieee.org/document/5290695},
-}
-
-% checked 2026-11-18: Crossref confirms Frontiers in Public Health (the ethics paper printed no
-% journal title) and gives the article number, added as eid.
-% VERIFY
-@article{schulze2023,
-  author = {Schulze, Annett and others},
-  title = {Digital dashboards visualizing public health data: a systematic review},
-  journal = {Frontiers in Public Health},
-  volume = {11},
-  eid = {999958},
-  year = {2023},
-  month = may,
-  issn = {2296-2565},
-  doi = {10.3389/fpubh.2023.999958},
-  url = {https://www.frontiersin.org/journals/public-health/articles/10.3389/fpubh.2023.999958/full},
-}
-
-% VERIFY
-@article{schuster2024,
-  author = {Schuster, Regina and others},
-  title = {``Being Simple on Complex Issues'' -- Accounts on Visual Data Communication About Climate Change},
-  journal = {IEEE Transactions on Visualization and Computer Graphics},
-  volume = {30},
-  number = {9},
-  pages = {6598--6611},
-  year = {2024},
-  doi = {10.1109/TVCG.2024.3352282},
-}
-
-% VERIFY
-@online{stein2023,
-  author = {Stein, Rob},
-  title = {As the pandemic ebbs, an influential COVID tracker shuts down},
-  organization = {NPR},
-  year = {2023},
-  month = feb,
-  url = {https://www.npr.org/sections/health-shots/2023/02/10/1155790201/as-the-pandemic-ebbs-an-influential-covid-tracker-shuts-down},
-}
-
-% ===== 3. New to the paper: all VERIFY =========================================================
+% ===== 3. New to the paper =======================================================================
 
 % checked 2026-11-18: the chart is now titled "Vaccination coverage". The study's download
 % (data/raw/global-vaccination-coverage.csv, modified 2026-09-08, the urldate) runs 1980-2024, so it
 % is WUENIC's 2025 release, which Our World in Data cited as "WHO & UNICEF (2025); UN, World
 % Population Prospects (2024)". The page now serves the 2026 release, in which 524 of the study's
 % 10,880 values differ.
-% VERIFY: the source of the data.
 @misc{owid2026vaccination,
   author = {{WHO and UNICEF}},
   title = {Vaccination coverage},
@@ -585,7 +509,6 @@
   urldate = {2026-09-08},
 }
 
-% VERIFY: how WUENIC is estimated, for the data-quality point in Ethical considerations.
 @article{burton2009,
   author = {Burton, Anthony and others},
   title = {WHO and UNICEF estimates of national infant immunization coverage: methods and processes},
@@ -597,7 +520,6 @@
   doi = {10.2471/BLT.08.053819},
 }
 
-% VERIFY: the mental-effort scale (RQ3).
 @article{paas1992,
   author = {Paas, Fred G. W. C.},
   title = {Training strategies for attaining transfer of problem-solving skill in statistics: A cognitive-load approach},
@@ -609,7 +531,6 @@
   doi = {10.1037/0022-0663.84.4.429},
 }
 
-% VERIFY: the load measure considered and not used.
 @incollection{hart1988,
   author = {Hart, Sandra G. and Staveland, Lowell E.},
   title = {Development of NASA-TLX (Task Load Index): Results of Empirical and Theoretical Research},
@@ -623,7 +544,6 @@
   doi = {10.1016/S0166-4115(08)62386-9},
 }
 
-% VERIFY: the two-period crossover analysis.
 @book{jones2014,
   author = {Jones, Byron and Kenward, Michael G.},
   title = {Design and Analysis of Cross-Over Trials},
@@ -635,7 +555,6 @@
 
 % checked 2026-11-18: no DOI exists; the JSTOR record (4615733) added as the URL. JSTOR refuses
 % scripted requests, so volume, issue and pages were matched against Wikipedia's citation of it.
-% VERIFY: the correction across the three main tests.
 @article{holm1979,
   author = {Holm, Sture},
   title = {A Simple Sequentially Rejective Multiple Test Procedure},
@@ -647,31 +566,6 @@
   url = {https://www.jstor.org/stable/4615733},
 }
 
-% VERIFY: two one-sided tests for equivalence.
-@article{schuirmann1987,
-  author = {Schuirmann, Donald J.},
-  title = {A comparison of the Two One-Sided Tests Procedure and the Power Approach for assessing the equivalence of average bioavailability},
-  journal = {Journal of Pharmacokinetics and Biopharmaceutics},
-  volume = {15},
-  number = {6},
-  pages = {657--680},
-  year = {1987},
-  doi = {10.1007/BF01068419},
-}
-
-% VERIFY: equivalence testing for a psychology readership.
-@article{lakens2017,
-  author = {Lakens, Dani{\"e}l},
-  title = {Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses},
-  journal = {Social Psychological and Personality Science},
-  volume = {8},
-  number = {4},
-  pages = {355--362},
-  year = {2017},
-  doi = {10.1177/1948550617697177},
-}
-
-% VERIFY: the signed-rank check.
 @article{wilcoxon1945,
   author = {Wilcoxon, Frank},
   title = {Individual Comparisons by Ranking Methods},
@@ -683,7 +577,6 @@
   doi = {10.2307/3001968},
 }
 
-% VERIFY: zero differences in the signed-rank test (the notebook's zero_method="pratt").
 @article{pratt1959,
   author = {Pratt, John W.},
   title = {Remarks on Zeros and Ties in the Wilcoxon Signed Rank Procedures},
@@ -695,7 +588,6 @@
   doi = {10.1080/01621459.1959.10501526},
 }
 
-% VERIFY: the agreement statistic the pre-registration planned, and one grader made impossible.
 @article{cohen1960,
   author = {Cohen, Jacob},
   title = {A Coefficient of Agreement for Nominal Scales},
@@ -709,7 +601,6 @@
 
 % checked 2026-11-18: the year was 2018, but the URL serves the Recommendation of 6 May 2025 (first
 % published 5 June 2018). The contrast floors the paper cites (4.5:1, 3:1) are in both.
-% VERIFY: the contrast floors.
 @online{w3c2018wcag21,
   author = {{World Wide Web Consortium}},
   title = {Web Content Accessibility Guidelines (WCAG) 2.1},
@@ -721,7 +612,6 @@
 }
 
 % checked 2026-11-18: the page dates itself "2002 (modified on 2.15.2008)"; added as a note.
-% VERIFY: the first four series colours.
 @online{okabe2008,
   author = {Okabe, Masataka and Ito, Kei},
   title = {Color Universal Design (CUD): How to make figures and presentations that are friendly to Colorblind people},
@@ -730,7 +620,6 @@
   url = {https://jfly.uni-koeln.de/color/},
 }
 
-% VERIFY: the colour-vision simulation src/contrast.py uses.
 @article{machado2009,
   author = {Machado, Gustavo M. and Oliveira, Manuel M. and Fernandes, Leandro A. F.},
   title = {A Physiologically-based Model for Simulation of Color Vision Deficiency},
@@ -742,7 +631,6 @@
   doi = {10.1109/TVCG.2009.113},
 }
 
-% VERIFY: the colour difference src/contrast.py uses.
 @article{sharma2005,
   author = {Sharma, Gaurav and Wu, Wencheng and Dalal, Edul N.},
   title = {The CIEDE2000 color-difference formula: Implementation notes, supplementary test data, and mathematical observations},
@@ -754,42 +642,18 @@
   doi = {10.1002/col.20070},
 }
 
-% checked 2026-11-18: NOT confirmed. Plotly's citation page draws its text from script, so the
-% citation it asks for could not be read from it; check this one in a browser.
-% VERIFY: the charting library (the citation Plotly asks for).
-@online{plotly2015,
-  author = {{Plotly Technologies Inc.}},
-  title = {Collaborative data science},
-  address = {Montr{\'e}al, QC},
-  year = {2015},
-  url = {https://plot.ly},
+% checked 2026-12-10: authors and title from Dash's own CITATION.cff at the v4.4.1 tag, the
+% version uv.lock pins and the study ran; 4.4.1 was released on PyPI on 2026-07-21. No DOI: that
+% file names 10.5281/zenodo.14182630 (labelled 3.2.0), but DataCite has it as Dash 2.18.2, the
+% only version archived on Zenodo, so it would point to the wrong release.
+@software{parmer2026dash,
+  author = {Parmer, Chris and Duval, Philippe and Johnson, Alex},
+  title = {A data and analytics web app framework for {Python}, no {JavaScript} required},
+  version = {4.4.1},
+  date = {2026-07-21},
+  url = {https://github.com/plotly/dash},
 }
 
-% VERIFY: the transcription model (Whisper large-v3-turbo).
-@inproceedings{radford2023,
-  author = {Radford, Alec and Kim, Jong Wook and Xu, Tao and Brockman, Greg and McLeavey, Christine and Sutskever, Ilya},
-  title = {Robust Speech Recognition via Large-Scale Weak Supervision},
-  booktitle = {Proceedings of the 40th International Conference on Machine Learning},
-  series = {Proceedings of Machine Learning Research},
-  volume = {202},
-  pages = {28492--28518},
-  year = {2023},
-  url = {https://proceedings.mlr.press/v202/radford23a.html},
-}
-
-% VERIFY: thematic analysis (the qualitative report's suggestion).
-@article{braun2006,
-  author = {Braun, Virginia and Clarke, Victoria},
-  title = {Using thematic analysis in psychology},
-  journal = {Qualitative Research in Psychology},
-  volume = {3},
-  number = {2},
-  pages = {77--101},
-  year = {2006},
-  doi = {10.1191/1478088706qp063oa},
-}
-
-% VERIFY: reliability in qualitative HCI (the qualitative report's suggestion).
 @article{mcdonald2019,
   author = {McDonald, Nora and Schoenebeck, Sarita and Forte, Andrea},
   title = {Reliability and Inter-rater Reliability in Qualitative Research: Norms and Guidelines for CSCW and HCI Practice},
@@ -802,7 +666,6 @@
 }
 
 % checked 2026-11-18: Crossref has a DOI for this edition (1993), added.
-% VERIFY: think-aloud as data (the qualitative report's suggestion).
 @book{ericsson1993,
   author = {Ericsson, K. Anders and Simon, Herbert A.},
   title = {Protocol Analysis: Verbal Reports as Data},
@@ -819,7 +682,6 @@
 
 % checked 2026-11-18: Crossref. Cited for its finding that participants favour an artifact they
 % believe the interviewer made; no ratio from it is quoted.
-% VERIFY: participant response bias, beside the preference results.
 @inproceedings{dell2012,
   author = {Dell, Nicola and Vaidyanathan, Vidya and Medhi, Indrani and Cutrell, Edward and Thies, William},
   title = {``Yours is Better!'': Participant Response Bias in {HCI}},
@@ -835,7 +697,6 @@
 
 % checked 2026-11-18: Crossref. Cited for its finding, over the raw data of 73 studies, that
 % effectiveness, efficiency and satisfaction correlate weakly.
-% VERIFY: preference and satisfaction as weak evidence of performance.
 @inproceedings{hornbaek2007,
   author = {Hornb{\ae}k, Kasper and Law, Effie Lai-Chong},
   title = {Meta-analysis of Correlations Among Usability Measures},
@@ -852,7 +713,6 @@
 % animation with two static displays: animation was enjoyed but error-prone, least effective for
 % analysis, and small multiples more accurate (than the animation: the abstract does not rank it
 % against the other static display; corrected 2026-12-09, it had said "the most accurate").
-% VERIFY: a head-to-head comparison of a dynamic and a static display (prior work).
 @article{robertson2008,
   author = {Robertson, George and Fernandez, Roland and Fisher, Danyel and Lee, Bongshin and Stasko, John},
   title = {Effectiveness of Animation in Trend Visualization},
@@ -868,7 +728,6 @@
 % checked 2026-11-18: Crossref; abstract from the authors' page (aviz.fr). Cited for its comparison
 % of an interactive (pan and zoom) horizon graph with static reduced line charts and horizon graphs,
 % where the interactive one was more often correct on the hardest task.
-% VERIFY: a head-to-head comparison of interactive and static displays of many time series.
 @inproceedings{perin2013,
   author = {Perin, Charles and Vernier, Fr{\'e}d{\'e}ric and Fekete, Jean-Daniel},
   title = {Interactive Horizon Graphs: Improving the Compact Visualization of Multiple Time Series},
@@ -885,7 +744,6 @@
 % checked 2026-11-18: Crossref; abstract through Europe PMC. Cited for its study of how members of
 % the public discover a visualization's interactive functions, and its call to make them more
 % discoverable.
-% VERIFY: controls that go undiscovered.
 @article{blascheck2019,
   author = {Blascheck, Tanja and MacDonald Vermeulen, Lindsay and Vermeulen, Jo and Perin, Charles and Willett, Wesley and Ertl, Thomas and Carpendale, Sheelagh},
   title = {Exploration Strategies for Discovery of Interactivity in Visualizations},
@@ -901,7 +759,6 @@
 % checked 2026-11-18: Crossref; abstract through Europe PMC. Cited for its meta-analysis: thinking
 % aloud left performance essentially unchanged, and every form of verbal report lengthened the time
 % a task took.
-% VERIFY: the informal think-aloud and task times.
 @article{fox2011,
   author = {Fox, Mark C. and Ericsson, K. Anders and Best, Ryan},
   title = {Do Procedures for Verbal Reporting of Thinking Have to Be Reactive? A Meta-Analysis and Recommendations for Best Reporting Methods},
@@ -915,7 +772,6 @@
 }
 
 % checked 2026-11-18: Crossref.
-% VERIFY: a non-significant result is not evidence of no effect.
 @article{altman1995,
   author = {Altman, Douglas G. and Bland, J. Martin},
   title = {Statistics Notes: Absence of Evidence Is Not Evidence of Absence},
@@ -928,23 +784,7 @@
   doi = {10.1136/bmj.311.7003.485},
 }
 
-% checked 2026-11-18: Crossref (a full paper in the CHI '18 proceedings, pages 1--12). Cited for
-% preregistration as a guard against hypothesising after the results are known.
-% VERIFY: why an analysis plan is fixed before the data are seen.
-@inproceedings{cockburn2018,
-  author = {Cockburn, Andy and Gutwin, Carl and Dix, Alan},
-  title = {{HARK} No More: On the Preregistration of {CHI} Experiments},
-  booktitle = {Proceedings of the 2018 CHI Conference on Human Factors in Computing Systems},
-  series = {CHI '18},
-  publisher = {Association for Computing Machinery},
-  pages = {1--12},
-  year = {2018},
-  month = apr,
-  doi = {10.1145/3173574.3173715},
-}
-
 % checked 2026-11-18: Crossref (no issue date in the record; the symposium was held in 1996).
-% VERIFY: overview first, zoom and filter, then details on demand.
 @inproceedings{shneiderman1996,
   author = {Shneiderman, Ben},
   title = {The Eyes Have It: A Task by Data Type Taxonomy for Information Visualizations},
@@ -958,7 +798,6 @@
 % checked 2026-11-18: Crossref; abstract from Tableau Research's page. Cited for its argument that
 % visualization's influence on decisions brings moral obligations to those who design, build and
 % study visualizations.
-% VERIFY: the ethics of visualization research.
 @inproceedings{correll2019,
   author = {Correll, Michael},
   title = {Ethical Dimensions of Visualization Research},

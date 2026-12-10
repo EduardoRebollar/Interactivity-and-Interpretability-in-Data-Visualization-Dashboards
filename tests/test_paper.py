@@ -1283,7 +1283,8 @@ def test_main_tex_marks_every_claude_draft_from_beginning_to_end():
     )
 
 
-def test_references_are_unique_balanced_and_verify_is_on_every_one_outside_the_proposal():
+def test_references_are_unique_balanced_and_keep_the_proposals_37():
+    """The % VERIFY markers this test once required were removed on 2026-12-10 (Eduardo)."""
     text = _paper_file("references.bib")
     entries = BIB_ENTRY.findall(text)
     keys = [key for _kind, key in entries]
@@ -1291,7 +1292,3 @@ def test_references_are_unique_balanced_and_verify_is_on_every_one_outside_the_p
     assert text.count("{") == text.count("}")
     proposal = text.split(PROPOSAL_GROUP, 1)[1].split(OTHER_GROUPS, 1)[0]
     assert len(BIB_ENTRY.findall(proposal)) == 37, "the proposal cites 37 references"
-    others = text.split(OTHER_GROUPS, 1)[1]
-    for block in re.split(r"\n(?=@)", others)[1:]:
-        before = others[: others.index(block)].rstrip().splitlines()[-1]
-        assert before.startswith("% VERIFY"), f"no % VERIFY above {block.splitlines()[0]}"

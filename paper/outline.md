@@ -91,9 +91,9 @@ Definitions for a CS senior who has not taken HCI or statistics. No study result
 | ¶ | Content | Sources |
 |---|---|---|
 | 1 | Interaction techniques: filtering, sorting, focusing a line, details on demand (hover), zooming | Yi, Munzner 2014 |
-| 2 | Interpretability against usability; cognitive load; mental effort, and the Paas scale | Ware, Castro-Alonso, Paas 1992 (VERIFY) |
+| 2 | Interpretability against usability; cognitive load; mental effort, and the Paas scale | Ware, Castro-Alonso, Paas 1992 |
 | 3 | Within-subjects designs, order and practice effects, counterbalancing, parallel forms | Greenwald, Charness |
-| 4 | The analysis: a two-period crossover analysis, Holm's correction, dz, a Wilcoxon signed-rank and a permutation check, what a 95% interval means, and why a non-significant test is not no effect | Jones and Kenward, Holm, Wilcoxon, Pratt, Altman (all VERIFY) |
+| 4 | The analysis: a two-period crossover analysis, Holm's correction, dz, a Wilcoxon signed-rank and a permutation check, what a 95% interval means, and why a non-significant test is not no effect | Jones and Kenward, Holm, Wilcoxon, Pratt, Altman |
 
 ## 3. Prior work (C draft 2026-11-18, for E to rewrite)
 
@@ -108,7 +108,7 @@ The proposal's five themes (proposal §3), each ending with what it changed in t
 | 5 | Evaluating interpretability | Amar, Lam 2012, North, Chang, Saraiya, Carpendale | Low-level task types; objective and subjective measures together |
 
 **Direct comparisons (added 2026-11-18, C):** `robertson2008`, `perin2013` and `blascheck2019`, each
-checked against Crossref and its abstract, and marked `% VERIFY` until E has read it.
+checked against Crossref and its abstract (the `% VERIFY` markers removed 2026-12-10).
 
 ## 4. Methods
 

@@ -1,28 +1,76 @@
 # Interactivity and Interpretability in Data Visualization Dashboards
 
-This project investigates whether interactive features improve users' ability to interpret
-time-series data compared with static visualizations. The aim is to produce findings about
-interaction and interpretability that are more credible, more generalizable, and more relevant to
-the kinds of decisions dashboards are increasingly used to support.
+Senior comprehensive project, Occidental College, CS (Fall 2026). Does interactivity improve how
+accurately and deeply people interpret time-series data, or does it mainly make interpretation
+feel easier? The study compares a static and an interactive version of the same charts of
+WHO/UNICEF childhood vaccination coverage (1985–2024), in a within-subjects user study. The two
+versions are visually identical by construction, so a difference between them can be attributed to
+interactivity rather than to design. Both are built in one framework, Plotly Dash, so the findings
+make no claim beyond it.
 
-Senior comprehensive project, Occidental College, CS. The study instrument is a Plotly Dash app
-comparing a static and an interactive dashboard of WHO/UNICEF childhood vaccination coverage data,
-in a within-subjects design. See [CLAUDE.md](CLAUDE.md) for the project constraints and
-[docs/visual-spec.md](docs/visual-spec.md) for the locked visual decisions.
+- **The paper:** [paper/main.tex](paper/main.tex), with its replication instructions (Appendix A)
+  and code architecture overview (Appendix B). Build it with `latexmk -pdf main` from `paper/`.
+- **The study's data**, de-identified: [data/release/](data/release/).
+- **The protocol:** [docs/study-design.md](docs/study-design.md). The visual specification:
+  [docs/visual-spec.md](docs/visual-spec.md). The grading rules:
+  [docs/grading-rules.md](docs/grading-rules.md).
+- **The project's constraints and working history:** [CLAUDE.md](CLAUDE.md).
+
+## Findings
+
+24 participants (6 in each counterbalancing cell) answered 6 questions with each version, on five
+chart types, using parallel question forms. The three main tests, Holm-corrected, detected no
+difference between the versions:
+
+| Research question | Interactive minus static | 95% CI | Holm p |
+|---|---|---|---|
+| RQ1, accuracy (questions correct of 6) | +0.33 | −0.21 to +0.88 | .433 |
+| RQ2, reasoning depth (0–2) | +0.05 | −0.13 to +0.23 | .560 |
+| RQ3, rated mental effort (Paas, 1–9) | −0.63 | −1.35 to +0.10 | .264 |
+
+With 24 participants, the study could reliably detect only medium to large effects, so these are
+differences not detected, not evidence of no effect. Two results were not tested: a question took
+about 17% longer with the interactive version (95% CI 5% to 30%), and 22 of 24 participants
+preferred it. The numbers come from [paper/numbers.tex](paper/numbers.tex), which
+`scripts/paper_numbers.py` generates.
+
+## Repository layout
+
+| Path | What it holds |
+|---|---|
+| `src/` | The study app: the data loader, one builder per chart type, the screens, the session flow, the questions (without their answers) and the event logger. Deployed to Vercel. |
+| `analysis/` | Offline scoring: the answer key derived from the data, events to tidy frames, the exclusion rules and the blind coding sheets. Never deployed. |
+| `notebooks/significance.py` | The confirmatory tests. They ran once, on 2026-11-11. |
+| `scripts/` | Every other step: database setup, scoring, coding, the paper's numbers, tables and figures, the data release, and the checks below. |
+| `tests/` | The test suite. |
+| `data/deploy/coverage.csv` | The data participants saw. Do not regenerate it (below). |
+| `data/release/` | The de-identified study data, with a README saying what was removed and why. |
+| `docs/` | The protocol, the visual specification, the grading rules and the two design handoffs. |
+| `paper/` | The paper's LaTeX source and its generated numbers, tables and figures. |
+
+Appendix B of the paper explains how the parts fit together; [CLAUDE.md](CLAUDE.md) lists every
+file.
 
 ## Local setup
 
-Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
+Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/), which installs the exact versions
+recorded in `uv.lock`. From the repository's root:
 
 ```bash
-uv sync
-uv run python scripts/download_data.py      # fetch from Our World in Data
-uv run python -m src.data                   # clean and cache -> 10,880 rows
-uv run python scripts/export_deploy_data.py # write data/deploy/coverage.csv
-uv run python -m src.app                    # http://127.0.0.1:8050
+uv sync                     # install the locked environment
+uv run python -m src.app    # the study at http://127.0.0.1:8050
+uv run pytest               # the test suite
 ```
 
-The local run also serves a preview at http://127.0.0.1:8050/preview: any item of either form, in
+The app reads `data/deploy/coverage.csv`, which is committed: it is the data participants saw, the
+WHO/UNICEF estimates as Our World in Data served them on 2026-09-08. Our World in Data now serves a
+later release, in which 524 of the study's 10,880 values differ. **Do not run the scripts that made
+the file** (`scripts/download_data.py`, `src/data.py` and `scripts/export_deploy_data.py`): they
+would replace it, and with it the charts and the answer keys. Without the download, the tests that
+check the cleaning against it are skipped.
+
+Run locally without a database, the app logs to files under `data/study_logs/`. It also serves a
+preview at http://127.0.0.1:8050/preview: any item of either form, in
 either condition, on the participant's own task screen. It logs nothing and Submit saves nothing.
 Only a local run has it — the deployed app does not — so a change can be tried without committing.
 Set `DASH_DEBUG=1` to have the page reload as you edit.
@@ -58,11 +106,58 @@ participants see. It needs Chrome or Edge to print; `--html-only` skips that.
 through it, proving the deployment works with pandas, numpy and pyarrow uninstalled. Those three are
 146 MB of the 268 MB development environment; excluding them puts the bundle at ~109 MB.
 
+## Reproducing the paper
+
+The paper's Appendix A, in brief. The study's de-identified data is in
+[data/release/](data/release/), and its README lists every file and what was removed from it.
+Without a database, it regenerates every number and table in the paper, and every figure but
+Figure 1:
+
+```bash
+uv run python scripts/paper_numbers.py --derived data/release/derived \
+    --coding data/release/coding --about data/release/about_you_counts.csv --out numbers.tex
+uv run python scripts/paper_figures.py --derived data/release/derived \
+    --coding data/release/coding --about data/release/about_you_counts.csv \
+    --numbers numbers.tex --out paper-out --no-browser
+```
+
+These write `numbers.tex` and `paper-out/` at the repository's root, not into `paper/`. The
+release does not say which participant had heard about the study beforehand, so the descriptives
+of accuracy without them cannot be recomputed from it. The estimate, interval and p-value the paper
+reports for that analysis come from the confirmatory run's output, which the release includes.
+
+The full pipeline needs the database of study events, or a CSV exported from it, and ran in this
+order:
+
+```bash
+uv run python scripts/score_study.py                        # score; mark the exclusions
+uv run python scripts/code_justifications.py rubric-sheets  # blind sheets for T1 ...
+uv run python scripts/code_justifications.py sheets         # ... and for the justifications
+#   grade both sheets by docs/grading-rules.md
+uv run python scripts/code_justifications.py rubric         # T1's verdicts
+uv run python scripts/code_justifications.py depth          # reasoning depth
+uv run python scripts/score_study.py                        # score again, with T1 coded
+uv run python notebooks/significance.py                     # the confirmatory tests: once only
+uv run python scripts/paper_descriptives.py                 # the exploratory descriptives
+uv run python scripts/paper_numbers.py                      # paper/numbers.tex
+uv run python scripts/paper_figures.py                      # paper/tables/ and paper/figures/
+```
+
+The confirmatory script ran once on this study's data, on 2026-11-11, and is not to be run on it
+again; `uv run python notebooks/significance.py --simulate` shows its output on made-up data. Each
+later step checks itself against that run and refuses to write if it disagrees. Figure 1 needs no
+study data, only Chrome or Edge: `uv run python scripts/paper_figures.py --versions-only` draws it
+from the app's own screen code.
+
+The paper, `paper/main.tex`, builds with `latexmk -pdf main` from `paper/`, or on Overleaf, using
+the template's `oxycomps.sty`, biblatex with Biber, and pgfplots for the figures. (The paper calls
+the items Q1–Q6; the app, the data and the scripts call them T1–T6.)
+
 ## Deployment
 
-Hosted on Vercel, with participant data in Neon Postgres. The app's filesystem on Vercel is
-ephemeral, so event logs **must** go to the database — a file sink there silently loses the study
-data.
+The study ran on Vercel, with participant data in Neon Postgres. The app's filesystem on Vercel
+is ephemeral, so event logs **must** go to the database — a file sink there silently loses the
+study data. To deploy it again:
 
 ```bash
 vercel login
@@ -188,43 +283,52 @@ the Vercel bundle and never imported by the app, so the key does not ship. The c
 only an opaque id and the text, shuffled with a recorded seed; `key.csv`, which unblinds them, is for
 the analyst and must not go to a coder.
 
+The public release in `data/release/` is built from these outputs by `scripts/export_release.py`
+(`review`, then `build`, then `check`). Free text is held back until its review decision is made,
+and `tests/test_release.py` checks the result.
+
 ## Secrets
 
 This repo is public. `DATABASE_URL` belongs in Vercel's environment variables and in `.env.local`
 only; `.env` and `.env.*` are gitignored. See [.env.example](.env.example).
 
-## Running the study
+## How the study was run
 
-Sessions are run in person, with the researcher script in `docs/study-design.md` §8. Each
-participant is assigned their counterbalancing cell from the database sequence. The first study
-participant is seq 14 (interactive first, form A); seq 13 and below were tests and the pilot.
+Sessions were run in person, with the researcher script in `docs/study-design.md` §8. Each
+participant was assigned their counterbalancing cell from the database sequence. The first study
+participant was seq 14 (interactive first, form A); seq 13 and below were tests and the pilot.
 
 ```bash
-# While collecting: cell balance, unfinished sessions, outages, the manipulation check (Health tab)
+# During collection: cell balance, unfinished sessions, outages, the manipulation check (Health tab)
 uv run --env-file .env.local python scripts/view_data.py
 
 # After each session: signed consent forms -> encrypted 7-Zip on the Drive, then out of Neon
 uv run --env-file .env.local python scripts/archive_consents.py
 
-# A withdrawal request, within two weeks: dry run first, then --apply
+# A withdrawal request, within two weeks of a session: dry run first, then --apply
 uv run --env-file .env.local python scripts/withdraw_participant.py P07
 uv run --env-file .env.local python scripts/withdraw_participant.py P07 --apply
 ```
 
 Without `--env-file .env.local`, `withdraw_participant.py` touches local files only and leaves the
-participant's data in Neon.
+participant's data in Neon. The last withdrawal window closed on 2026-11-24, two weeks after the
+last session.
 
-A push to `main` redeploys production. From here, a change to an item, chart, control or logged
-field lands mid-study and splits the data by schema version, which analysis refuses to pool
-(`docs/study-design.md` §10).
+Analysis refuses to pool records logged under different schema versions, except v22 and v23, which
+`analysis/reshape.py` declares poolable (`docs/study-design.md` §10).
 
 ## Status
 
-**Data collection is starting (2026-10-13; target n ≥ 25).** The instrument is finished.
-Occidental's HSRRC approved the study on 2026-10-12. It said the changes made after the pilot need
-no amendment, and approved drawing the line charts from 1985 on 2026-10-13. The consent form in
-`src/consent.py` is the approved form, word for word. Production serves commit 29554dc (log
-schema v21).
+**Complete.** Data collection ran from 2026-10-13 to 2026-11-10, in person, and closed at 24
+participants, 6 in each counterbalancing cell, one short of the target of 25. The three main tests
+ran once, on 2026-11-11, after the inference plan was committed (`docs/study-design.md` §7,
+"Inference"). Their output is `data/release/derived/significance.txt`. The paper reports the
+results. Its Table 1, also in [paper/deviations.md](paper/deviations.md), lists how the study as
+run departed from the plan.
+
+Occidental's HSRRC approved the study on 2026-10-12. The consent form in `src/consent.py` is the
+approved form, word for word. The first participant answered under log schema v22. Form A's T6 was
+then reworded, naming the same crossing from the other line with the same key, under v23.
 
 A participant takes the whole session from one URL: a signed consent form (or a decline),
 participant ID, instructions, practice, six tasks, a survey, a break, then the second condition on
@@ -232,11 +336,11 @@ the other form, a second survey, and a few questions about themselves. Any quest
 after a confirmation.
 
 One pilot session was run on 2026-10-12. Its data is kept out of the study, and the changes it led
-to are listed in `docs/study-design.md` §10. There is no second pilot, so the pilot checks in §10
-are read from the study's own data after collection.
+to are listed in `docs/study-design.md` §10. There was no second pilot, so the pilot checks in §10
+were read from the study's own data after collection (`analysis/report.py`).
 
-Built and tested (1470 tests, and full sessions in all four counterbalancing cells driven through
-the UI in headless Chrome):
+Built and tested (1,635 tests passing on 2026-12-10, one skipped; before collection, full sessions
+in all four counterbalancing cells driven through the UI in headless Chrome):
 - the data layer, 1985–2024;
 - the event logger (Postgres or JSONL), with retry and spooling through a database outage;
 - five chart types (line, bar, scatter, heatmap, map) carrying twelve items over two parallel
@@ -254,8 +358,11 @@ the UI in headless Chrome):
 - the signed consent record, kept apart from the study data and archived encrypted to the Drive,
   with a two-week withdrawal script;
 - duplicate-submit protection, and flagged rather than wrong durations after a reload;
-- the offline scoring pipeline: derived answer key, pre-registered exclusions, T1's rubric, blind
-  RQ2 coding and Cohen's kappa.
+- the offline scoring pipeline: derived answer key, pre-registered exclusions, T1's rubric and
+  blind RQ2 coding, graded by one grader reviewing every code of a draft by Claude
+  (`docs/grading-rules.md`);
+- the confirmatory tests (`notebooks/significance.py`), the scripts that generate the paper's
+  numbers, tables and figures, and the de-identified release.
 
 Known limits:
 - Session resume is not implemented; the participant-ID screen asks for one sitting in one tab
