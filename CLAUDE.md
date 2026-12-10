@@ -125,7 +125,10 @@ boolean, one decision point — only the mechanism moved.
   release). Our World in Data now serves the 2026 release, in which 524 of the study's 10,880 values
   differ. `scripts/download_data.py`, `src/data.py` and `scripts/export_deploy_data.py` would
   replace the file, and with it the charts and the answer keys: do not run them, and do not tell
-  anyone to. Without the download, the tests that check the cleaning against it are skipped.
+  anyone to. Since 2026-12-10 the last of them refuses to write over it without
+  `--replace-study-data`, `tests/test_runtime_data.py` pins its SHA-256, and `.gitattributes`
+  keeps its bytes (and the vendored PDF libraries') unchanged on a Windows checkout. Without the
+  download, the tests that check the cleaning against it are skipped.
 - No hardcoded absolute paths. No raw data in git (use `.gitignore`).
 - Public GitHub repo — no secrets, no API keys, nothing that shouldn't be public.
 
@@ -541,7 +544,7 @@ ships either: it is excluded in `vercel.json` and holds the answer key.
 
 Verified 2026-09-08 on Windows 11, so future sessions don't re-derive it:
 
-- `uv` 0.12.11 installed at `C:\Users\Eduardo\.local\bin` (on user PATH).
+- `uv` 0.12.11 installed in `.local\bin` under the user's home folder (on user PATH).
 - Machine Python is 3.14.4. The full stack installs from wheels on 3.14 with no source builds, and a
   universal lock across 3.11–3.14 resolves dash/plotly/pandas/pyarrow identically — only numpy forks
   (2.4.6 for ≤3.12, 2.5.3 above). The `>=3.11` floor is therefore safe and tested.
@@ -554,7 +557,8 @@ Verified 2026-09-08 on Windows 11, so future sessions don't re-derive it:
 
 ### Location
 
-The working copy is `C:\Users\Eduardo\Interactivity-and-Interpretability-in-Data-Visualization-Dashboards\`.
+The working copy is `Interactivity-and-Interpretability-in-Data-Visualization-Dashboards\`, in the
+user's home folder.
 Until 2026-09-21 it sat one level deeper, in a folder of the same name nested inside a stale clone;
 the stale clone was deleted and the working copy moved up. There is only one clone now.
 
@@ -809,7 +813,7 @@ context cheap and the reports as long as they need to be.
 - 2026-10-12 — **Neon emptied of test data; consent archiving built.** Deleted test IDs `1` (v6)
   and `123123` (v10) and their 175 events. Every table is empty; the sequence is at 10, so the first
   real participant is seq 11 (static first, form B). The four test consent records went to Drive
-  by `scripts/archive_consents.py` (an encrypted 7-Zip in `G:\My Drive\Consent Forms`, Oxy account).
+  by `scripts/archive_consents.py` (an encrypted 7-Zip in the consent folder on the Oxy Drive).
 - 2026-10-12 — **IRB approved.** Eduardo got HSRRC approval on the forms now in `irb/` as .docx
   (request form submitted 2026-09-30). The request form is the 2026-09-28 PDF's text plus the
   submission date. The consent form is `src/consent.py`'s text, all 961 words, except one curly
@@ -1018,7 +1022,7 @@ context cheap and the reports as long as they need to be.
   - Production serves 29554dc: over HTTP, `redraw_guard.js`, `zz-overrides.css` and
     `chart_pan.js` match the committed files byte for byte.
   - Neon (read-only): no events, one registration (the pilot's, seq 13, withdrawn), no consent
-    records. The pilot's record is in `G:\My Drive\Consent Forms`
+    records. The pilot's record is in the consent folder on the Oxy Drive
     (`consent-forms_2026-10-13_181012.7z`).
   - `verify_deployment.py` not run, so the sequence is untouched: the first participant is
     **seq 14 (interactive first, form A)**.
@@ -1067,8 +1071,10 @@ context cheap and the reports as long as they need to be.
   - Following Appendix A, or this file's Reproducibility steps, would overwrite the committed
     `data/deploy/coverage.csv` with that data. Appendix A fixed 2026-12-05 (Eduardo: never replace
     the study's data): it skips the fetch and says why. ~~This file's steps and the scripts still
-    would overwrite it.~~ This file and the README follow Appendix A since 2026-12-10. The
-    scripts themselves still would overwrite it if run.
+    would overwrite it.~~ This file and the README follow Appendix A since 2026-12-10. ~~The
+    scripts themselves still would overwrite it if run.~~ Since 2026-12-10
+    `export_deploy_data.py` refuses without `--replace-study-data`, and a test pins the file's
+    hash.
 - 2026-11-18 — **The rest of the paper drafted**, in four phases (ed854ce, de7dc32, 864c6cc; the
   fourth uncommitted at time of writing). Every section is now a Claude draft, marked
   `BEGIN/END CLAUDE DRAFT`, for Eduardo to rewrite. Full prose, the interpretive sections included,
@@ -1134,6 +1140,25 @@ context cheap and the reports as long as they need to be.
   - Also: the proposal PDF renamed without "(1)"; `outline.md` marked as a planning document;
     the project renamed `interactivity-and-interpretability` (uv.lock: root entry only).
   - 1637 tests pass, 1 skipped.
+- 2026-12-10 — **A fresh clone passes; the study's data is guarded; the study site is paused**
+  (uncommitted at time of writing; Eduardo approved each item).
+  - The Vercel project is paused, so no reader of the public repo can register, sign consent
+    or log events into Neon. Every URL of it, the production alias, the git and team aliases,
+    the deployment's own and the callback endpoint, answers 503 `DEPLOYMENT_PAUSED`. To run
+    the study again, unpause it first (the dashboard, or the Vercel connector's
+    `unpause_project`).
+  - Found: a fresh clone on Windows failed the vendored PDF libraries' hash test. Git for
+    Windows sets `core.autocrlf=true` system-wide, so they checked out with CRLF endings. The
+    working copy never showed it. `.gitattributes` now checks out `src/assets/vendor/**` and
+    `data/deploy/coverage.csv` byte for byte.
+  - `export_deploy_data.py` refuses to write over `coverage.csv` without
+    `--replace-study-data`, before reading anything. A test pins the file's SHA-256
+    (`921c2107…`), and another proves the refusal on a temporary file. No skip reason or error
+    message tells anyone to run the fetch or the export any more: a missing `coverage.csv`
+    points to `git checkout` (`runtime_data.py`), a missing raw file says the fetch would get a
+    later release (`data.py`).
+  - This file no longer names local paths or the consent forms' Drive folder; git history
+    still does.
 - **Now: submitting the paper.** Eduardo has rewritten every section, Appendices A and B last
   (2026-12-10), so no `CLAUDE DRAFT` marker is left. The `\todo` and `\unverified` markers are
   gone too. Open, as of 2026-12-10:

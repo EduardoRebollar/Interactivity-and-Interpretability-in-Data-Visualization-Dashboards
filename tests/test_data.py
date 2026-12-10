@@ -87,7 +87,7 @@ def test_validate_rejects_duplicate_rows():
 
 requires_raw = pytest.mark.skipif(
     not config.RAW_CSV.exists(),
-    reason="raw export absent; run scripts/download_data.py",
+    reason="raw export absent; it is not fetched, as Our World in Data now serves a later release",
 )
 
 

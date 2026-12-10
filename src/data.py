@@ -38,7 +38,9 @@ def build() -> pd.DataFrame:
     """Read the raw OWID CSV and reshape it to the canonical long format."""
     if not config.RAW_CSV.exists():
         raise DataError(
-            f"Raw data not found at {config.RAW_CSV}. Run: uv run python scripts/download_data.py"
+            f"Raw data not found at {config.RAW_CSV}. scripts/download_data.py would fetch Our"
+            " World in Data's current release, which is not the study's data (README, 'Local"
+            " setup')"
         )
 
     raw = pd.read_csv(config.RAW_CSV)

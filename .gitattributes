@@ -1,0 +1,5 @@
+# Files pinned by hash: check them out exactly as committed, whatever core.autocrlf says.
+# Git for Windows sets core.autocrlf=true by default, which would give these files CRLF line
+# endings on checkout, so a fresh clone would fail the tests that pin them.
+src/assets/vendor/** -text
+data/deploy/coverage.csv -text

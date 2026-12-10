@@ -19,7 +19,7 @@ from src.figures import FigureError
 
 pytestmark = pytest.mark.skipif(
     not runtime_data.DEPLOY_CSV.exists(),
-    reason="deploy CSV absent; run scripts/export_deploy_data.py",
+    reason="deploy CSV absent; it is committed: git checkout -- data/deploy/coverage.csv",
 )
 
 ENTITIES = ["Nigeria", "India", "Brazil", "World"]

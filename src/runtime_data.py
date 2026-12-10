@@ -57,7 +57,8 @@ def load_rows(path: Path | None = None) -> tuple[Row, ...]:
     source = path or DEPLOY_CSV
     if not source.exists():
         raise RuntimeDataError(
-            f"Deploy data not found at {source}. Run: uv run python scripts/export_deploy_data.py"
+            f"Deploy data not found at {source}. data/deploy/coverage.csv is the study's data and"
+            " is committed: restore it with git checkout -- data/deploy/coverage.csv"
         )
 
     with source.open(newline="", encoding="utf-8") as handle:

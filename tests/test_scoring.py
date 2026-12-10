@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 needs_data = pytest.mark.skipif(
     not runtime_data.DEPLOY_CSV.exists(),
-    reason="deploy CSV absent; run scripts/export_deploy_data.py",
+    reason="deploy CSV absent; it is committed: git checkout -- data/deploy/coverage.csv",
 )
 
 # The items' own parameters, kept before the `params` fixture empties keys.PARAMS for a test.

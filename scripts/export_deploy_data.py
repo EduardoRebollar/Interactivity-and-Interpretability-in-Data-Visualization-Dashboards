@@ -5,14 +5,21 @@ environment and would blow the Vercel Python bundle limit. So cleaning and valid
 offline, and production reads a plain CSV with the stdlib.
 
 `data/deploy/coverage.csv` is committed (a named exemption in CLAUDE.md) because a Vercel deployment
-only sees what is in git. It is generated, never hand-edited: re-run this after refreshing the data.
+only sees what is in git. It is generated, never hand-edited, and it is the study's data: the
+WHO/UNICEF estimates as Our World in Data served them on 2026-09-08, which participants saw and
+from which the answer keys are derived. Our World in Data now serves a later release, in which 524
+of the 10,880 values differ, so running this on a fresh download would replace the study's data,
+and with it the charts and the answer keys. It refuses to write over the file unless given
+--replace-study-data, which only a new study should need. tests/test_runtime_data.py pins the
+file's SHA-256.
 
 Usage:
-    uv run python scripts/export_deploy_data.py
+    uv run python scripts/export_deploy_data.py   # refuses while the study's data is there
 """
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -22,10 +29,24 @@ from src import config, data  # noqa: E402
 
 DEPLOY_DIR = config.DATA_DIR / "deploy"
 DEPLOY_CSV = DEPLOY_DIR / "coverage.csv"
+REPLACE_FLAG = "--replace-study-data"
 
 
-def export() -> int:
-    """Write the cleaned frame to the deploy CSV. Returns a process exit code."""
+def export(replace: bool = False) -> int:
+    """Write the cleaned frame to the deploy CSV. Returns a process exit code.
+
+    Refuses, before reading anything, if the deploy CSV exists and `replace` is False.
+    """
+    if DEPLOY_CSV.exists() and not replace:
+        print(
+            f"Refusing to overwrite {DEPLOY_CSV}\n"
+            "It is the study's data, the values participants saw. Our World in Data now serves a\n"
+            "later release, so a rebuild would change the charts and the answer keys.\n"
+            f"Pass {REPLACE_FLAG} only to build a new study.",
+            file=sys.stderr,
+        )
+        return 1
+
     frame = data.load(refresh=True)
 
     DEPLOY_DIR.mkdir(parents=True, exist_ok=True)
@@ -57,4 +78,11 @@ def export() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(export())
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        REPLACE_FLAG,
+        dest="replace",
+        action="store_true",
+        help="overwrite data/deploy/coverage.csv, the study's data; only for a new study",
+    )
+    raise SystemExit(export(replace=parser.parse_args().replace))

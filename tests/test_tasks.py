@@ -180,7 +180,7 @@ def test_each_chart_gets_the_years_it_draws(task):
 
 @pytest.mark.skipif(
     not runtime_data.DEPLOY_CSV.exists(),
-    reason="deploy CSV absent; run scripts/export_deploy_data.py",
+    reason="deploy CSV absent; it is committed: git checkout -- data/deploy/coverage.csv",
 )
 @pytest.mark.parametrize("task", _all_tasks(), ids=lambda t: f"{t.form}-{t.task_id}")
 def test_every_task_builds_a_figure(task):

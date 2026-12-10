@@ -32,7 +32,7 @@ from src.logging import SCHEMA_VERSION
 
 pytestmark = pytest.mark.skipif(
     not runtime_data.DEPLOY_CSV.exists(),
-    reason="deploy CSV absent; run scripts/export_deploy_data.py",
+    reason="deploy CSV absent; it is committed: git checkout -- data/deploy/coverage.csv",
 )
 
 CONSENTED_AT = "2026-09-16T10:00:00.000Z"

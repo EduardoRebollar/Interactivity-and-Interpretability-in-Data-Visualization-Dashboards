@@ -1,17 +1,20 @@
 """Tests for the deployment runtime data path.
 
-Two jobs:
+Three jobs:
 
 1. The lightweight loader must agree with the validated pandas one, row for row, including where the
    gaps fall. If it drifts, the deployed app charts different numbers than the ones we validated.
 2. The runtime modules must not import pandas, numpy, or pyarrow. Those are 145 MB of the local
    environment; importing one would silently push the Vercel bundle over its limit, and the failure
    would appear at deploy time rather than here.
+3. The deploy CSV is the study's data and must never change: its hash is pinned, and the script
+   that wrote it refuses to write it again.
 """
 
 from __future__ import annotations
 
 import ast
+import hashlib
 import math
 import subprocess
 import sys
@@ -43,12 +46,18 @@ FORBIDDEN = {"pandas", "numpy", "pyarrow"}
 
 requires_deploy_csv = pytest.mark.skipif(
     not runtime_data.DEPLOY_CSV.exists(),
-    reason="deploy CSV absent; run scripts/export_deploy_data.py",
+    reason="deploy CSV absent; it is committed: git checkout -- data/deploy/coverage.csv",
 )
 requires_raw = pytest.mark.skipif(
     not config.RAW_CSV.exists(),
-    reason="raw export absent; run scripts/download_data.py",
+    reason="raw export absent; it is not fetched, as Our World in Data now serves a later release",
 )
+
+# The study's data (README, "Local setup"): the WHO/UNICEF estimates as Our World in Data served
+# them on 2026-09-08, which participants saw. Our World in Data now serves a later release, so the
+# file cannot be rebuilt as it was, and it must never change. .gitattributes checks it out byte for
+# byte, so the hash holds on every platform, Windows' core.autocrlf included.
+STUDY_DATA_SHA256 = "921c2107acab0e9cd1652e1a816ce97d465997da3f80441083185fc68dc311c7"
 
 
 # --- Bundle constraint ------------------------------------------------------------------------
@@ -194,11 +203,42 @@ def test_entities_and_vaccines_follow_config_order(rows):
     assert runtime_data.vaccines(rows) == list(config.VACCINES)
 
 
+# --- The study's data never changes -------------------------------------------------------------
+
+
+def test_the_deploy_csv_is_the_data_participants_saw():
+    payload = runtime_data.DEPLOY_CSV.read_bytes()
+    assert hashlib.sha256(payload).hexdigest() == STUDY_DATA_SHA256, (
+        "data/deploy/coverage.csv is not the study's data; restore it with "
+        "git checkout -- data/deploy/coverage.csv"
+    )
+
+
+def test_the_export_refuses_to_replace_the_study_data(tmp_path, monkeypatch):
+    """Without --replace-study-data the export stops before reading anything, file untouched.
+
+    Aimed at a temporary file, so a broken guard could never overwrite the real one.
+    """
+    from scripts import export_deploy_data
+
+    existing = tmp_path / "coverage.csv"
+    existing.write_bytes(b"the study's data\n")
+    monkeypatch.setattr(export_deploy_data, "DEPLOY_CSV", existing)
+
+    def must_not_load(**_):
+        raise AssertionError("the export read the data before refusing")
+
+    monkeypatch.setattr(export_deploy_data.data, "load", must_not_load)
+
+    assert export_deploy_data.export() == 1
+    assert existing.read_bytes() == b"the study's data\n"
+
+
 # --- Failure modes ----------------------------------------------------------------------------
 
 
 def test_missing_file_raises_with_instructions(tmp_path):
-    with pytest.raises(runtime_data.RuntimeDataError, match="export_deploy_data"):
+    with pytest.raises(runtime_data.RuntimeDataError, match="git checkout"):
         runtime_data.load_rows(tmp_path / "absent.csv")
 
 

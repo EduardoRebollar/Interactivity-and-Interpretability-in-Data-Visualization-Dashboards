@@ -28,6 +28,7 @@ requirements.in         # hand-written runtime set; the committed input to the c
 requirements.txt        # generated from requirements.in: what Vercel installs (no pandas/pyarrow/numpy)
 vercel.json             # function config + excludeFiles, keyed by the resolved entrypoint
 .env.example            # names DATABASE_URL; the value itself lives only in Vercel and .env.local
+.gitattributes          # the files pinned by hash check out byte for byte, so a Windows clone passes
 .gitignore
 data/
   raw/                  # downloaded CSVs (gitignored, .gitkeep only)
