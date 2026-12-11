@@ -39,6 +39,5 @@ data/study_logs/**
 *.spool.jsonl
 *.recovered.jsonl
 
-# The paper's participant quotes, until Eduardo clears what goes in the public version. Also in
-# paper/.gitignore.
+# The paper's participant quotes, kept out of the public repository. Also in paper/.gitignore.
 paper/private/

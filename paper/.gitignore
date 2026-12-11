@@ -29,6 +29,6 @@ sources/Final Paper Rubric*.pdf
 # what an editor leaves when it cannot save one of them (two were committed by mistake, e02fe98)
 *-SAVE-ERROR
 
-# Participant quotes and anything else not yet cleared for the public paper. Also in the
+# Participant quotes and other material kept out of the public repository. Also in the
 # repository's own .gitignore.
 private/

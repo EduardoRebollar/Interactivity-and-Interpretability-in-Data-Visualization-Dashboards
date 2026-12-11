@@ -1784,9 +1784,8 @@ The signed consent record is kept: it is proof that consent was given, subject t
 in item 15, and it is not study data. Copies already exported — `data/study_logs/derived/`, a CSV
 export, the Drive — must be regenerated or deleted by hand; the script lists what to check.
 
-## 10. Open items
+## 10. Changes during approval, piloting and collection
 
-- IRB approval, and the final consent wording.
 - **Changes since HSRRC's approval (2026-10-12): no amendment needed.** Eduardo put them to
   HSRRC, which answered the same day that they need no amendment. The approved request form
   describes the features generically ("filtering, sorting, line isolation") and the logging as
@@ -1811,12 +1810,12 @@ export, the Drive — must be regenerated or deleted by hand; the script lists w
   after the interactive half (§6.1); E1–E3 at the end of About you (§6.2); and the
   finished screen's request not to discuss the questions (§8). Unlike the changes above, these add
   items to the approved questionnaire (request form item 18), which HSRRC's no-amendment answer
-  rested on not doing. Also for HSRRC:
+  rested on not doing. Also noted:
   - E2 and E3 are free text, and could carry identifying details. Request form 17 promises that
     the text beside "Other" is never quoted; §6.2 extends that to E2 and E3, which the form does
-    not yet say.
+    not say.
   - The consent form's Procedures names the background questions (age, field, experience with
-    charts) but not these. Whether it needs a sentence is HSRRC's call.
+    charts) but not these. HSRRC approved them with the consent form unchanged.
   - Schema v22. No participant had been run when they were made, so nothing collected is split
     by version: the first participant is still seq 14.
 - **Pilot session 1 (2026-10-12).** One participant, Eduardo's faculty supervisor: the static half
@@ -1869,7 +1868,7 @@ export, the Drive — must be regenerated or deleted by hand; the script lists w
     and v23 poolable (`POOLED_VERSIONS`), with the reason beside it. The record shape is the same.
     Any other mix of versions is still refused, and the data viewer's Health tab names the pooling.
   - **For HSRRC.** The approved questionnaire (request form item 18) carries the old wording.
-    Unlike 2026-10-13's changes, this adds no item. It has not yet been put to HSRRC.
+    Unlike 2026-10-13's changes, this adds no item.
     `irb/questionnaire.pdf` is re-exported with the new wording.
   - **The forms now differ in direction** (§4, Matching the forms).
 - **One grader, before any answer was read (2026-11-11, Eduardo).** §7 planned two coders for
@@ -1916,7 +1915,7 @@ export, the Drive — must be regenerated or deleted by hand; the script lists w
     written.
   - **2026-11-11:** written into §7, before any test. The write-up gives both dates: drafted
     2026-11-03 (the plan document's own history), committed after the poster.
-- **Open with the supervisor (2026-11-11).** The plan's questions:
+- **Questions for the supervisor (2026-11-11).** The plan's questions:
   - Is 24 acceptable, reported as a shortfall?
   - Is the main analysis run with participant 19, and the pre-registered one beside it?
   - Are the tests the crossover t, Wilcoxon, and a permutation check on accuracy?

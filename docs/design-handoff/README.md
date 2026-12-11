@@ -89,8 +89,9 @@ See `study.css` `:root` and §1–3 of `Study UI Spec.dc.html`. Key values:
 - Charts are placeholders; the real ones are Plotly figures.
 
 ## Known open items
-- The Submit-while-saving fill `#91796E` gives white text about 3.9:1 contrast, which is below the WCAG 4.5:1 requirement for 18 px bold. Darken it if strict AA is needed.
-- Confirm the compact 1366 × 768 fit in a real browser.
+Both were settled when the handoff was built into the app (notes in italics).
+- The Submit-while-saving fill `#91796E` gives white text about 3.9:1 contrast, which is below the WCAG 4.5:1 requirement for 18 px bold. Darken it if strict AA is needed. *Kept as it is: the button is disabled while saving, and WCAG 1.4.3 exempts inactive controls (`tests/test_palette.py`).*
+- Confirm the compact 1366 × 768 fit in a real browser. *Checked in headless Chrome at 1366 × 768 while the handoff was built in (phases 3–8 of `docs/study-redesign.md`).*
 
 ## Files
 - `assets/study.css`: the production stylesheet (the only one)

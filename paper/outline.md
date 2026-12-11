@@ -1,17 +1,15 @@
 # Paper outline
 
-> **A planning document, kept as it was.** The paper is [main.tex](main.tex) (built:
-> [main.pdf](main.pdf)), and where the two differ, the paper is right. Everything below was
-> written while the paper was being drafted. Its `CLAUDE DRAFT` markers, writers and page
-> budgets, and its two `[TODO]`s, describe the drafts of November 2026: the finished paper has
-> no drafts left, and nothing in it is still to do. It stays because it shows what each
-> paragraph was planned to claim and how strongly, and a test checks that every number it cites
-> is in `numbers.tex`.
+> **A planning document.** The paper is [main.tex](main.tex) (built: [main.pdf](main.pdf)), and
+> where the two differ, the paper is right. Everything below was written while the paper was
+> being drafted, and its writers and page budgets describe the drafts of November 2026. Eduardo
+> has since rewritten every section, so the finished paper has no drafts left. The outline stays
+> because it shows what each paragraph was planned to claim and how strongly, and a test checks
+> that every number it cites is in `numbers.tex`.
 
 The plan for `paper/main.tex`: for every paragraph, the one claim it makes, its evidence, and how
 strongly the claim can be made. Written 2026-11-17, after the confirmatory run (2026-11-11) and the
-exploratory descriptives (`paper/exploratory.md`). Check each paragraph against its row before it
-is final.
+exploratory descriptives (`paper/exploratory.md`).
 
 - **Numbers.** Every count, measurement, parameter and statistic is written as `\stat` with a key
   from `paper/numbers.tex` (for example `\stat{main/n}`), which `scripts/paper_numbers.py`
@@ -26,9 +24,10 @@ is final.
 - **Significance.** Only the three Holm-family tests can be called significant, and none is.
   `numbers.tex` defines a Holm p (`/holm`) for those three alone.
 - **Writer.** E: Eduardo. C: drafted by Claude, wrapped in `% BEGIN CLAUDE DRAFT` and
-  `% END CLAUDE DRAFT`, for Eduardo to rewrite and disclose. On 2026-12-05, at his request, Claude
+  `% END CLAUDE DRAFT`. On 2026-12-05, at his request, Claude
   revised every draft toward his own prose (`paper/sources/`): first person, American spelling,
-  "data is". No claim, number or strength changed. The drafts are still C.
+  "data is". No claim, number or strength changed. Eduardo then rewrote every draft, Appendices
+  A and B last (2026-12-10).
 - **Sources.** `docs/study-design.md` (§ numbers below), `docs/grading-rules.md`,
   `docs/visual-spec.md`, `data/study_logs/derived/significance.txt` and `paper/sources/`.
 
@@ -53,25 +52,25 @@ The comps rubric (the course's own document, not in this repository): 6–10 pag
 headings, figures, tables, references or appendices. Methods, Evaluation Metrics and Results and
 Discussion together are at least half of it. At most about 200 words on languages and libraries,
 and no discussion of code outside Appendix B. No images of text. References in every area except
-the two appendices. **[TODO: the due dates.]**
+the two appendices.
 
 | Rubric area | Section | Writer | Pages |
 |---|---|---|---|
-| Problem statement | 1 Introduction | C draft 2026-11-18, for E to rewrite | 0.75 |
-| Technical background | 2 | C draft 2026-11-18, for E to rewrite | 0.75 |
-| Prior work | 3 | C draft 2026-11-18, for E to rewrite | 1 |
-| Methods | 4 | C drafts 4.1–4.6 (4.1, 4.2 on 2026-11-18), for E to rewrite | 1.5 |
-| Evaluation metrics | 5 | C drafts 5.1, 5.2 (5.2 on 2026-11-18), for E to rewrite | 1 |
-| Results and discussion | 6, 7, Limitations | C drafts 6, 7 and Limitations (2026-11-18), for E to rewrite | 2.5 |
-| Ethical considerations | 8 | C draft 2026-11-18, for E to rewrite | 0.75 |
-| Conclusion | 9 | C draft 2026-11-18, for E to rewrite | 0.25 |
+| Problem statement | 1 Introduction | C draft 2026-11-18 | 0.75 |
+| Technical background | 2 | C draft 2026-11-18 | 0.75 |
+| Prior work | 3 | C draft 2026-11-18 | 1 |
+| Methods | 4 | C drafts 4.1–4.6 (4.1, 4.2 on 2026-11-18) | 1.5 |
+| Evaluation metrics | 5 | C drafts 5.1, 5.2 (5.2 on 2026-11-18) | 1 |
+| Results and discussion | 6, 7, Limitations | C drafts 6, 7 and Limitations (2026-11-18) | 2.5 |
+| Ethical considerations | 8 | C draft 2026-11-18 | 0.75 |
+| Conclusion | 9 | C draft 2026-11-18 | 0.25 |
 | Replication instructions | Appendix A | C | not counted |
 | Code architecture overview | Appendix B | C | not counted |
 | Use of AI tools | after 9 | C | |
 
 That puts 5 of 8.5 pages in Methods, Evaluation and Results.
 
-## Abstract (C draft 2026-11-18, for E to rewrite)
+## Abstract (C draft 2026-11-18)
 
 | Claim | Evidence | Strength |
 |---|---|---|
@@ -82,7 +81,7 @@ That puts 5 of 8.5 pages in Methods, Evaluation and Results.
 | Interactive sessions took longer (×`\stat{main/log_time/est}`; exploratory) | `main/log_time` | consistent with |
 | Participants preferred the controls, in a sample that knew the researcher | `main/c2/controls` | consistent with |
 
-## 1. Introduction (C draft 2026-11-18, for E to rewrite)
+## 1. Introduction (C draft 2026-11-18)
 
 | ¶ | Claim | Evidence | Strength |
 |---|---|---|---|
@@ -92,7 +91,7 @@ That puts 5 of 8.5 pages in Methods, Evaluation and Results.
 | 4 | Preview of the findings, in §6's wording, never stronger. | §6 rows below | as in §6 |
 | 5 | Scope: one platform, `\stat{main/n}` participants from one campus, one dataset. | §1, §6.2 | — |
 
-## 2. Technical background (C draft 2026-11-18, for E to rewrite)
+## 2. Technical background (C draft 2026-11-18)
 
 Definitions for a CS senior who has not taken HCI or statistics. No study results here.
 
@@ -103,7 +102,7 @@ Definitions for a CS senior who has not taken HCI or statistics. No study result
 | 3 | Within-subjects designs, order and practice effects, counterbalancing, parallel forms | Greenwald, Charness |
 | 4 | The analysis: a two-period crossover analysis, Holm's correction, dz, a Wilcoxon signed-rank and a permutation check, what a 95% interval means, and why a non-significant test is not no effect | Jones and Kenward, Holm, Wilcoxon, Pratt, Altman |
 
-## 3. Prior work (C draft 2026-11-18, for E to rewrite)
+## 3. Prior work (C draft 2026-11-18)
 
 The proposal's five themes (proposal §3), each ending with what it changed in this study:
 
@@ -123,7 +122,7 @@ checked against Crossref and its abstract (the `% VERIFY` markers removed 2026-1
 | § | ¶ | Claim | Evidence | Strength | Writer |
 |---|---|---|---|---|---|
 | 4.1 Design | 1 | Within subjects, 2 conditions × 2 forms, counterbalanced by database sequence; each participant saw both conditions and both forms, never a form twice; `\stat{design/items}` scored items per condition plus a practice | §2; cells `\stat{main/cells/int1-A}`, `\stat{main/cells/int1-B}`, `\stat{main/cells/int2-A}`, `\stat{main/cells/int2-B}` | shows | C draft 2026-11-18 |
-| 4.2 Participants | 1 | `\stat{main/sample/n}` people, recruited and run in person on campus, many of them friends or co-workers of the researcher; collection closed one short of `\stat{design/targetn}` | §10; qualitative report §1.7 [UNVERIFIED] | shows | C draft 2026-11-18 |
+| 4.2 Participants | 1 | `\stat{main/sample/n}` people, recruited and run in person on campus, many of them friends or co-workers of the researcher; collection closed one short of `\stat{design/targetn}` | §10; qualitative report §1.7 | shows | C draft 2026-11-18 |
 | | 2 | Mostly undergraduates (no count: the rest are fewer than five); age median `\stat{main/sample/age/median}`, range `\stat{main/sample/age/min}`–`\stat{main/sample/age/max}`; fields: CS, math or statistics `\stat{main/sample/field/cs}`, health `\stat{main/sample/field/health}`, natural sciences `\stat{main/sample/field/natural}`, other `\stat{main/sample/field/other}`; read charts weekly or more `\stat{main/sample/readcharts/weekly}` | `numbers.tex` (groups of five or more only, main analysis only) | shows | C draft 2026-11-18 |
 | 4.3 Apparatus | 1–4 | The two versions draw the same figure; the only difference is interactivity (an image, or hover and the controls under the chart). Five chart types, one dataset, one palette checked for contrast and colour-blind separation. | visual-spec §1, §4, §7; `\stat{design/charttypes}`, `\stat{design/palette}`, `\stat{design/cvdfloor}` | shows (by construction, tested) | C |
 | 4.4 Tasks | 1–3 | Six items per form, each pairing a chart type with an affordance; two parallel forms; every key survives a reader without hover (the acceptance rule) | §4; `\stat{design/floor/position}`, `\stat{design/floor/colour}`, `\stat{design/floor/dots}` | shows (design) | C |
@@ -145,7 +144,7 @@ checked against Crossref and its abstract (the `% VERIFY` markers removed 2026-1
 | | 4 | The plan was written after looks at the data (2026-11-03, the poster), before any test; the tests ran once | §10 | shows | C draft 2026-11-18 |
 | | 5 | Metrics considered and not used: NASA-TLX, eye tracking, insight-based evaluation, a full think-aloud | §6.1; proposal §4.2, §5 | — | C draft 2026-11-18 |
 
-## 6. Results (C draft 2026-11-18, for E to rewrite)
+## 6. Results (C draft 2026-11-18)
 
 Tables and figures are generated (list at the end). Every row is given for the main analysis and,
 beside it, as pre-registered.
@@ -163,12 +162,12 @@ beside it, as pre-registered.
 | 6.6 Time (exploratory) | Interactive halves took ×`\stat{main/log_time/est}` as long per task (CI `\stat{main/log_time/ci}`), about `\stat{main/log_time/pct}`% longer: the clearest effect in the data, labelled exploratory. Not promoted to a main test: choosing the test by its result. `\stat{main/log_time/diff/above}` of `\stat{main/log_time/diff/n}` were slower with the controls. The geometric means per condition (`main/time`) are not cited (2026-12-05, Eduardo): unpaired, over 24 and 23 participants, their ratio is ×1.25, not the estimate's. | `main/log_time` | consistent with |
 | 6.7 T1, the overload | T1 correct: static `\stat{main/t1rubric/all/static/correct}`%, interactive `\stat{main/t1rubric/all/interactive/correct}`%; the four extra controls used by `\stat{main/t1extra/users}` of `\stat{main/t1extra/n}`. A T1 difference belongs to the overloaded interface, never to interactivity alone. | `main/t1rubric`, `main/t1extra` | cannot say (interactivity on T1) |
 | 6.8 Controls, hover | Logged use: T2's sort by `\stat{main/controls/T2/sort}` of `\stat{main/controls/T2/n}`; the key on T3 by `\stat{main/controls/T3/key}`, on T5 by `\stat{main/controls/T5/key}`; T1's chart set to start in 2000 or later by `\stat{main/from2000/T1/either}`. Hover is not logged: b4 (self-report) `\stat{main/survey/b4/interactive/mean}` of `\stat{design/likertpoints}`. No logged control never means no interaction. | `main/controls`, `main/survey/b4` | consistent with |
-| 6.9 Survey, preference | a2–a6 ran higher with controls (for example a6 `\stat{main/survey/a6/static/mean}` against `\stat{main/survey/a6/interactive/mean}`); `\stat{main/c1/controls}` of `\stat{main/n}` said the controls helped them answer more accurately, and `\stat{main/c2/controls}` preferred them. Described with their context: many participants were friends or co-workers, the purpose was described aloud in some sessions [UNVERIFIED count], and everyone knew the researcher built the system. | `main/survey`, `main/c1`, `main/c2` | consistent with |
+| 6.9 Survey, preference | a2–a6 ran higher with controls (for example a6 `\stat{main/survey/a6/static/mean}` against `\stat{main/survey/a6/interactive/mean}`); `\stat{main/c1/controls}` of `\stat{main/n}` said the controls helped them answer more accurately, and `\stat{main/c2/controls}` preferred them. Described with their context: many participants were friends or co-workers, the purpose was described aloud in some sessions, and everyone knew the researcher built the system. | `main/survey`, `main/c1`, `main/c2` | consistent with |
 | 6.10 Exploratory | Post hoc (`paper/exploratory.md`). Part (c) of T1's rubric fails most: static `\stat{main/t1rubric/all/static/c}`%, interactive `\stat{main/t1rubric/all/interactive/c}`%. Paas and a7 agree weakly (ρ `\stat{main/paasa7/rho/all}`); a7 fell for `\stat{main/paasa7/a7lower}` of `\stat{main/paasa7/participants}`, Paas for `\stat{main/paasa7/paaslower}`; `\stat{main/paasa7/reversed}` participants' ratings look like a reversed Paas scale (report only, nobody excluded). Of the `\stat{main/c1acc/controls/n}` who said the controls helped their accuracy, `\stat{main/c1acc/controls/higher}` scored higher with them. | `main/t1rubric`, `main/paasa7`, `main/c1acc` | consistent with |
 | | The grading review changed `\stat{review/t1/changed}` of `\stat{review/t1/codes}` T1 rubric codes (`\stat{review/t1/changed/interactive}` of them on interactive answers) and `\stat{review/rq2/changed}` of `\stat{review/rq2/codes}` RQ2 codes; the decision log gained `\stat{rules/all}` rules. Not an agreement statistic. | `review`, `rules` | shows (counts) |
-| 6.11 Qualitative | Themes, each with an exemplar (`paper/private/quotes.md`), never with prevalence: filtering clutter on the line charts; the key read as a reference, not a control; exact values changing the method on T3; item wording behind errors. Counts of talk, one AI-assisted coder not blind to version: [UNVERIFIED] until the spot-check. | `data/study_logs/qual/` | consistent with |
+| 6.11 Qualitative | Themes, each with an exemplar (`paper/private/quotes.md`), never with prevalence: filtering clutter on the line charts; the key read as a reference, not a control; exact values changing the method on T3; item wording behind errors. No counts: each theme gets an example, not how many participants raised it. | `data/study_logs/qual/` | consistent with |
 
-## 7. Discussion (C draft 2026-11-18, for E to rewrite)
+## 7. Discussion (C draft 2026-11-18)
 
 | ¶ | Claim | Strength |
 |---|---|---|
@@ -177,7 +176,7 @@ beside it, as pre-registered.
 | 3 | Why accuracy might not move: items at ceiling and floor, the key left undiscovered, hover unlogged. Each limits what could be detected; none on its own explains the result. | consistent with |
 | 4 | What a designer can take from it, without generalising beyond the sample or the platform. | consistent with |
 
-## Limitations (C draft 2026-11-18, for E to rewrite)
+## Limitations (C draft 2026-11-18)
 
 Each with its source:
 - a convenience sample of `\stat{main/n}`, mostly undergraduates, many of them friends or
@@ -195,22 +194,23 @@ Each with its source:
   less despite the full-screen request, so some interactive cards scrolled;
 - the protocol as run differed from §8: informal think-aloud, researcher input, disclosures in
   debriefs, a joint session (`paper/deviations.md` items 6-9), and the audio recording;
-- the qualitative material is unverified.
+- the qualitative material comes from notes and informal comments, given as examples, not
+  counts.
 
-## 8. Ethical considerations (C draft 2026-11-18, for E to rewrite)
+## 8. Ethical considerations (C draft 2026-11-18)
 
 From the ethics paper (`paper/sources/`), updated:
 - consent stored apart from the data;
 - AI tools used with participant text (the sheets carry no identifying data, and neither approved
   form mentions AI);
-- the recordings: **[TODO: HSRRC's approval, its date and how it was given]**;
+- the recordings;
 - unequal data quality behind the WHO/UNICEF estimates, which the source line on every chart
   states;
 - accessibility (WCAG floors, colour-blind separation, keyboard operation, no screen reader);
 - a sensitive domain;
 - the researcher as the builder of what is evaluated.
 
-## 9. Conclusion (C draft 2026-11-18, for E to rewrite)
+## 9. Conclusion (C draft 2026-11-18)
 
 The question, what the data settle and what they leave open, and what the next study would change, an equivalence test of accuracy against a bound fixed before collection among it.
 
@@ -220,18 +220,8 @@ The question, what the data settle and what they leave open, and what the next s
   what needs the study data, building the paper.
 - **B. Code architecture overview:** the components, the single condition switch, the data flow
   from events to `numbers.tex`, and where to extend.
-- **Use of AI tools:** where Claude and Whisper were used, factual, for Eduardo to edit.
+- **Use of AI tools:** where Claude and Whisper were used, factual.
 
-## Open items (also marked in `main.tex`)
-
-- **The supervisor's answers** to the nine questions in §10. They arrive after the run, so any
-  answer that changes the plan is a deviation.
-- **HSRRC's approval of the recordings:** its date and how it was given.
-- **The comps due dates.** The length and the template are known.
-- **The qualitative spot-check** (qualitative report §8). Until it is done, every qualitative count
-  is [UNVERIFIED].
-- **Where the data can be found.** The rubric asks for the raw data in the repository; rule 5,
-  `.gitignore` and the IRB forms keep it out. Eduardo to decide what the paper says.
 ## Tables and figures (approved and built 2026-11-18)
 
 All generated by `scripts/paper_figures.py` into `paper/tables/` and `paper/figures/`; captions

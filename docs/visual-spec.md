@@ -914,7 +914,7 @@ All four follow the rules of the others:
   is never the sole channel for a series (§6).
 - Full screen-reader support is explicitly out of scope; nothing here should make it worse.
 
-## 9. Open items
+## 9. Settled questions
 
 All earlier items are settled. They are kept, rather than deleted, so the reasoning survives into
 the write-up.
@@ -1103,7 +1103,7 @@ strip and the hint row under the chart (§7).
     the panel's edge and was clipped on a narrower window (at 1536 px wide it fits with 5 px to
     spare). Measured in headless Chrome, both forms and conditions: one line from 1440 px wide up,
     two at 1366 × 768, Submit unmoved. At 1280 × 720 the panel is narrower than "description:"
-    itself, the open question of narrow windows. The tiles' shorter headings keep the class;
+    itself, the narrow-window overflow accepted in `study-design.md` §10. The tiles' shorter headings keep the class;
   - there is no step 2 and no justification box;
   - the box fills the height the tiles and the justification took, so Submit stays where the tiles
     would leave it. No new CSS: the handoff's own `.ui-decide` and `.ui-textarea` rules
@@ -1120,7 +1120,8 @@ strip and the hint row under the chart (§7).
   conditions: at 1440 × 790, 1440 × 900 and 1536 × 864 every option sits inside its tile's border
   (Mozambique 2 px into the padding). At 1366 × 768 the tiles are 102 px wide and form B's
   Mozambique and Bangladesh still run past the border, clipping the radio button; at 1280 × 720
-  they are 59 px wide and 108 of the 132 options do. Both are open (`study-design.md` §10).
+  they are 59 px wide and 108 of the 132 options do. Both were accepted
+  as they are (Eduardo, 2026-10-13; `study-design.md` §10).
 - **Header.** On every screen: a band with the title, "Vaccination coverage study", and a seven-step
   indicator: Consent, Practice, Part 1, Break, Part 2, About you, Finished. It is display only, not
   links. The current step carries `aria-current="step"`, and the steps before it are ticked. The

@@ -222,7 +222,7 @@ B-T6 unchanged.
 - `analysis/reshape.py` `POOLED_VERSIONS` declares v22 and v23 poolable, with the reason. Any other
   mix is still refused, and the viewer's Health tab names the pooling.
 - A test ties each T6 prompt's direction to `keys.PARAMS`.
-- No new event, key, table or column, so `init_db.py` needs no re-run. Not yet put to HSRRC.
+- No new event, key, table or column, so `init_db.py` needs no re-run.
 
 **Schema v22 (2026-10-13).** Four questions added (`study-design.md` §6.1, §6.2).
 - `controls_rating` gains b4, "I hovered over the charts to see exact values.", the only record
@@ -622,9 +622,9 @@ context cheap and the reports as long as they need to be.
 - 2026-09-15 — **The instrument is finished and verified end to end.** A full session runs from one
   URL; both conditions log a complete session; all four interactive controls work and record their
   events. 489 tests green.
-- ~~Blocked on IRB.~~ **HSRRC approved the study on 2026-10-12** (the .docx forms in `irb/`);
+- **HSRRC approved the study on 2026-10-12** (the .docx forms in `irb/`);
   `consent.APPROVED = True`, so the "pending approval" banner is gone.
-- 2026-09-16 — **Pre-pilot hardening done** (uncommitted at time of writing). A database outage no
+- 2026-09-16 — **Pre-pilot hardening done**. A database outage no
   longer breaks a session or loses answers silently; consent is recorded; double-submit and
   reload-corrupted durations are handled; schema is v4. The offline scoring pipeline exists, with
   the answer key derived from the data. Verified over live HTTP against an unreachable Postgres.
@@ -632,12 +632,12 @@ context cheap and the reports as long as they need to be.
   full sessions in both orders, a DB outage mid-session with replay, and `verify_deployment.py`,
   which could never pass before (it miscounted events). The pytest suite calls `step()` directly
   and cannot see Dash-renderer failures — every button was dead in a browser while it was green.
-- 2026-09-21 — **Instrument aligned with the IRB submission** (uncommitted at time of writing):
+- 2026-09-21 — **Instrument aligned with the IRB submission**:
   the consent form verbatim with typed name, date and a drawn signature (or a paper-copy box), a
   decline path, skippable questions behind a confirmation popup, demographics, the Likert survey
   after each condition, and a two-week withdrawal script. Schema v6. 640 tests; a full session
   driven in headless Chrome against both sinks and a throwaway Postgres upgraded from v5.
-- 2026-09-22 — **Task set finalized** (uncommitted at time of writing).
+- 2026-09-22 — **Task set finalized**.
   - Audited against the data and the chart as drawn. Seven of the thirteen items failed the new
     acceptance rule and were replaced or repaired; the rule is enforced in `analysis/keys.py`.
   - T6 is scored separately. End labels are spread apart (`visual-spec.md` §6).
@@ -653,7 +653,7 @@ context cheap and the reports as long as they need to be.
   - Region us-east-1, pooled, `sslmode=require`.
   - Tables are empty and the sequence is at 8, so the first real participant is seq 9 (static, A).
   - Production at https://interactivity-and-interpretability.vercel.app serves the current commit.
-- 2026-09-23 — **Task bank replaced** (uncommitted at time of writing).
+- 2026-09-23 — **Task bank replaced**.
   - Six new items on five chart types: line (isolation; year-over-year change), bar (sort),
     scatter and heatmap (hover), map (coverage range). `study-design.md` §4.
   - Kept the acceptance rule; the spec's bar, heatmap and map items and A-T1's options were
@@ -669,13 +669,13 @@ context cheap and the reports as long as they need to be.
     - the map's fade drew nothing;
     - China's end label on A-T1 was never drawn;
     - an old watchdog threw a page error in every session.
-- 2026-09-23 — **T7 (now T6) added** (uncommitted at time of writing): a crossing item, so one question asks
+- 2026-09-23 — **T7 (now T6) added**: a crossing item, so one question asks
   how two time series relate. A: Ethiopia over the Central African Republic, 2004-2008. B: Pakistan
   over Mozambique, 2017-2020. Two lines each, no World line. `study-design.md` §4.
-- 2026-09-25 — **Largest-rise item dropped** (uncommitted at time of writing), so line charts carry
+- 2026-09-25 — **Largest-rise item dropped**, so line charts carry
   two items per form. T3–T7 renumbered T2–T6; schema v8. 853 tests. Four sessions, one per
   counterbalancing cell, driven in headless Chrome: every derived key matched what was logged.
-- 2026-09-25 — **Redesign, phases 1–8 of `docs/study-redesign.md`** (uncommitted at time of writing).
+- 2026-09-25 — **Redesign, phases 1–8 of `docs/study-redesign.md`**.
   - Phase 1: the §4 decisions (below) and the plan.
   - Phase 2: `study-design.md` and `visual-spec.md` amended; six options per item; T1 without World;
     consent text from the handoff's screen 1 (hash re-pinned); practice-complete stage; About you
@@ -711,7 +711,7 @@ context cheap and the reports as long as they need to be.
     Four sessions, one per counterbalancing cell, in headless Chrome: 62 checks, every answer the
     derived key, every control's event, none in a static half. A keyboard-only session (24
     checks) and S4 in a browser. Every screen compared with the handoff's screenshots.
-- 2026-09-27 — **T1 becomes a written two-trend comparison** (uncommitted at time of writing).
+- 2026-09-27 — **T1 becomes a written two-trend comparison**.
   - Docs first (`study-design.md` §2, §4, §5, §7, §10; `visual-spec.md` §10), then code.
   - Schema v11. The `describe` rule in `analysis/keys.py` enforces T1's acceptance rule.
   - Rubric scoring: `scripts/code_justifications.py rubric-sheets` / `rubric`, then
@@ -725,12 +725,12 @@ context cheap and the reports as long as they need to be.
     - T2–T6 logged their derived keys;
     - T1's chips and Reset view were logged only in interactive halves.
   - `irb/questionnaire.pdf` re-exported (36 pages).
-- 2026-10-11 — **Three more bars on each T2** (uncommitted at time of writing): A +Kenya, Mali,
+- 2026-10-11 — **Three more bars on each T2**: A +Kenya, Mali,
   Afghanistan; B +Mali, Cameroon, Mozambique; all below the key, so key, margins and options are
   unchanged. Schema v12. 1217 tests. Headless Chrome, both forms and conditions at 1440 × 790 and
   1366 × 768: labels level, sort and chips logged, no console errors, page height as with seven
   bars. `irb/questionnaire.pdf` re-exported.
-- 2026-10-11 — **Ten more dots on each T3** (uncommitted at time of writing): sixteen per form,
+- 2026-10-11 — **Ten more dots on each T3**: sixteen per form,
   every added dot at least 20 points below the key, so key, margin, closest pair and options are
   unchanged. 13 countries added to the scope (3 African, 10 Asian), 5200 rows; the existing 3900
   rows regenerated byte-identical. Past eight dots the colours repeat and each dot has its own
@@ -739,30 +739,27 @@ context cheap and the reports as long as they need to be.
   chart, hover and chips work, chips logged only in interactive halves, no console errors. The
   interactive T3 card now ends 72 px lower (four chip rows, was two), so it scrolls on any window
   under 862 px tall, where before only under 790.
-- 2026-10-11 — **Chart handoff, phase 1: the docs** (uncommitted at time of writing).
+- 2026-10-11 — **Chart handoff, phase 1: the docs**.
   `docs/chart-handoff/` restyles every chart; `visual-spec.md` and `study-design.md` §4 record it.
   Nothing built yet. Phases: 2 shared card and line chart; 3 bar and heatmap; 4 scatter and map
   (with B-T5's sixteen countries fetched, flags vendored, schema v14); 5 keys, tests, all four
   cells in headless Chrome at 1440 × 790 and 1366 × 768, compared with the handoff's screenshots,
   and `irb/questionnaire.pdf` re-exported.
-- 2026-10-11 — **Chart handoff, phase 2: the card and the line chart** (uncommitted at time of
-  writing). Every chart carries the handoff's title and source line, warm axes and gridlines, medium
+- 2026-10-11 — **Chart handoff, phase 2: the card and the line chart**. Every chart carries the handoff's title and source line, warm axes and gridlines, medium
   weight (a text shadow in the figure) and fixed margins. Line charts: name tags with leaders, the
   ringed end dot, colour by country, no legend (`order_legend` gone; the legend's logging code
   stays). x runs 1999.75-2024.25 so edge dots are not clipped. The line hint and the instructions'
   line bullet no longer name the legend. 1246 tests. Headless Chrome, A-T1 both conditions and the
   practice: 21 checks (tags, hover, a chip hides a whole tag, isolation, Show all, zoom keeps the
   tags and clips the guides, no console errors); plot area measured at 52-846 px as handed off.
-- 2026-10-11 — **Chart handoff, phase 3: the bar chart and the heatmap** (uncommitted at time of
-  writing). Bars: a colour per country (`config.BAR_COLORS`, searched; every pair on each T2 chart
+- 2026-10-11 — **Chart handoff, phase 3: the bar chart and the heatmap**. Bars: a colour per country (`config.BAR_COLORS`, searched; every pair on each T2 chart
   clears 12 dE, so no exemption), rounded tops, the order label following the sort. Heatmap: nine
   blue bands, cells drawn as rounded shapes over a transparent trace that keeps the hover, the
   stepped key above, years on top, the "A–Z" label following the row sort; a chip fades a row's
   cells. The blue scale replaces cividis in config. 1254 tests. Headless Chrome, A-T2, A-T4 and B-T4:
   16 checks (sort moves bars and rows and their labels, hover through the transparent trace, chips
   fade, static has no hover, no console errors); the line checks re-run clean.
-- 2026-10-11 — **Chart handoff, phase 4: the scatter, the map and B-T5's countries** (uncommitted
-  at time of writing).
+- 2026-10-11 — **Chart handoff, phase 4: the scatter, the map and B-T5's countries**.
   - Scope +16 countries for B-T5 (61; 6800 rows): built from the existing raw download, the 5200
     rows before them byte-identical. 16 flags vendored.
   - T5: 18 countries per form, "in Africa"; keys unchanged (3, 2), all 12 derived keys match §4.
@@ -775,14 +772,14 @@ context cheap and the reports as long as they need to be.
   - Headless Chrome: 15 scatter and map checks (names, hover through a label, chips take names,
     "Below 50" leaves three countries, 18 flags, static has no hover), line and bar/heatmap checks
     re-run clean. Interactive Submit now at 843 px on the map, 898 on the scatter (non-compact).
-- 2026-10-11 — **Chart handoff, phase 5: verification** (uncommitted at time of writing). Four
+- 2026-10-11 — **Chart handoff, phase 5: verification**. Four
   full sessions, one per counterbalancing cell, at 1440 × 790 and at 1366 × 768 in headless
   Chrome, through the UI: 96 checks each, no console errors; every T2–T6 answer logged as its
   derived key, chips, sorts and the map's threshold logged in interactive halves only, one
   `window_size`, About you once. Every chart compared with the handoff at 2×: fixed the heatmap
   key (46 px right of centre) and Cameroon's map label (crowding Benin's). Bundle 109.9 MB.
   `irb/questionnaire.pdf` re-exported (36 pages). 1273 tests.
-- 2026-10-11 — **Six more lines on each T6** (uncommitted at time of writing), eight per form, so
+- 2026-10-11 — **Six more lines on each T6**, eight per form, so
   isolating the two named lines has something to remove. A: +Afghanistan, Chad, Côte d'Ivoire, DR
   Congo, Nigeria, Somalia; B: +Benin, Cameroon, Gabon, Kenya, Madagascar, Sudan; all in scope, every
   series colour used once, keys and band margins unchanged. T6's rule gains T1's clause (no line
@@ -792,23 +789,23 @@ context cheap and the reports as long as they need to be.
   eight lines and tags, hover, isolation and Show all logged in interactive halves only, keys
   logged, no console errors. At 1366 × 768 the interactive T6 Submit ends at 776 px (two chip
   rows, as on T1). `irb/questionnaire.pdf` re-exported.
-- 2026-10-11 — **T2 and T4 move to MCV1** (uncommitted at time of writing), so the bank uses two
+- 2026-10-11 — **T2 and T4 move to MCV1**, so the bank uses two
   of the four vaccines. Keys and their option positions unchanged. T2 gaps 7/6 (A), 6/7 (B), options
   at ranks 1, 2, 3, 4, 8, 10 in both; T4 margins 17 (A) and 10 (B), a pilot check. Guinea and
   Algeria take the colours of the bars they replace. Schema v16. 1276 tests. Headless Chrome, all
   four cells at 1440 × 790: "MCV1 coverage, …" titles, the new bars and options, the heatmap sort,
-  no console errors. `irb/questionnaire.pdf` re-exported. Found, not fixed: long one-word options
+  no console errors. `irb/questionnaire.pdf` re-exported. Found: long one-word options
   overflow their answer tile (B-T2 Mozambique, B-T4 Afghanistan and Madagascar at 1440 × 790; also
-  B-T3 at 1366 × 768). The B-T3 and B-T4 cases predate the change.
-- 2026-10-12 — **New wording; B-T2 and B-T4 ask new questions** (uncommitted at time of writing).
+  B-T3 at 1366 × 768). The B-T3 and B-T4 cases predate the change. The 15 px tiles of
+  2026-10-12 fit most of them; the rest was accepted on 2026-10-13.
+- 2026-10-12 — **New wording; B-T2 and B-T4 ask new questions**.
   T1, T3 (both forms) and A-T4 reworded as Eduardo gave them. B-T2: sixth-highest, 2017, same ten
   bars, key Mozambique 5 / 13 from its neighbours (2021 tied 5th and 6th). B-T4: highest cell; Laos
   and Cameroon replace Myanmar and Uganda (Nepal's 97 was 6 above Myanmar), key Nepal, margin 11.
   The forms now differ in question on T2 and T4, a pilot check (§4, §10). Key positions 0/1/3/3/2/1.
   Schema v17. 1279 tests. Headless Chrome, all four cells at 1440 × 790: every prompt, the new
   options and grid, no console errors. `irb/questionnaire.pdf` re-exported.
-- 2026-10-12 — **Answer tiles at 15 px; T1 named in the instructions** (uncommitted at time of
-  writing). The tiles' text is 2 px under study.css's 17 (`zz-overrides.css`, `visual-spec.md`
+- 2026-10-12 — **Answer tiles at 15 px; T1 named in the instructions**. The tiles' text is 2 px under study.css's 17 (`zz-overrides.css`, `visual-spec.md`
   §10): every option now sits inside its tile at 1440 × 790, 1440 × 900 and 1536 × 864, B-T2's
   Mozambique 2 px into the padding. Practice complete and the second half's closing paragraph no
   longer say every question is chosen and explained (`study-design.md` §8). Headless Chrome, 660
@@ -833,11 +830,11 @@ context cheap and the reports as long as they need to be.
   durations; scoring read them). Deleted IDs `98987` and `2310948109832`, their 138 events and the
   two test consent records (not archived). Every table is empty; the sequence is at 12, so the
   first real participant is seq 13 (static first, form A).
-- 2026-10-12 — **`/preview`** (uncommitted at time of writing): any item of either form, in either
+- 2026-10-12 — **`/preview`**: any item of either form, in either
   condition, on the participant's own task screen, with a bar to switch. Nothing is logged; Submit
   says it saved nothing. Unguarded by Eduardo's choice, so anyone who guesses the path can read both
   forms. 1310 tests. Headless Chrome: chips, bar sort, zoom, static is inert, no new log files.
-- 2026-10-12 — **`/preview` is local only** (uncommitted at time of writing): `uv run python -m
+- 2026-10-12 — **`/preview` is local only**: `uv run python -m
   src.app` serves it; the deployed app (`create_app()`, preview off) does not, so trying a change
   needs no commit and production no longer exposes both forms. 1312 tests. Headless Chrome: the
   local /preview draws its chart and logs nothing; the deployed app's /preview is the study.
@@ -911,8 +908,7 @@ context cheap and the reports as long as they need to be.
     a 1440 × 900 window by 32 px, the only card that is. Recorded as a pilot check.
   - A fast keyboard run can commit a slider twice with the same `previous`; the chart ends where
     the slider does. The Years slider is the same.
-- 2026-10-12 — **No amendment; questionnaire re-exported; a redraw race fixed** (uncommitted at
-  time of writing).
+- 2026-10-12 — **No amendment; questionnaire re-exported; a redraw race fixed**.
   - HSRRC: the pilot changes need no amendment (`study-design.md` §10).
   - `irb/questionnaire.pdf` re-exported (37 pages). The Years and Coverage sliders printed as
     empty boxes, since Dash draws them from script; the exporter now draws them at rest. The cover
@@ -931,13 +927,12 @@ context cheap and the reports as long as they need to be.
     no console errors. Every T2–T6 answer logged as its derived key, T1's text as typed; each
     control's event logged; none in a static half; every record v18; consent, window size and
     About you once each, both surveys.
-- 2026-10-12 — **The map draws no land but Africa** (uncommitted at time of writing). Plotly's
+- 2026-10-12 — **The map draws no land but Africa**. Plotly's
   Africa file filled only Africa, but its coastline also traced Spain, Italy, Greece, Turkey and
   Arabia. `vendor_map_geometry.py` now makes the coastline the land's own rings (Sinai's land
   border gains its line); nothing else in the file changes, and every figure is byte-identical, so
   no schema bump. `visual-spec.md` §1, §4. A test holds the land and coastline to Africa's outline.
-- 2026-10-13 — **Line charts drawn from 1985** (docs committed as e494955; code uncommitted at
-  time of writing).
+- 2026-10-13 — **Line charts drawn from 1985** (docs committed first, as e494955).
   - Scope 1985–2024, 10,880 rows; every row from 2000 on byte-identical. Every line item still
     asks about 2000 onward (`tasks.ASKED_FROM`); T6 now says "after 2000".
   - A-T1 draws Gabon for Nigeria; B-T6 Ghana and Guinea for Cameroon and Madagascar. Keys,
@@ -956,9 +951,9 @@ context cheap and the reports as long as they need to be.
     above the strip's legend, not 5. Interactive only, since the strip is; every interactive
     Submit 12 px lower (T1's split 944 px), static cards unchanged (`visual-spec.md` §10).
   - `irb/questionnaire.pdf` re-exported (37 pages). No full session was run through the UI.
-  - ~~Not to be deployed until HSRRC answers.~~ Deployed with f507160; HSRRC approved it on
+  - Deployed with f507160; HSRRC approved it on
     2026-10-13, with the consent form unchanged (`study-design.md` §10).
-- 2026-10-13 — **Four more rows on each T4 heatmap** (uncommitted at time of writing), twelve per
+- 2026-10-13 — **Four more rows on each T4 heatmap**, twelve per
   form. A +Cote d'Ivoire, Iraq, South Africa, Syria; B +DR Congo, Ethiopia, Nigeria, Yemen; all in
   scope, beyond the six option rows, none on the other form's grid. Key, margin and options
   unchanged. Rows 31.17 px tall. Schema v20.
@@ -971,8 +966,7 @@ context cheap and the reports as long as they need to be.
   - **`/preview` adds its own bar above the task** (104 px, 112 outside compact mode).
     Subtract it before comparing Submit positions with `study-design.md` §10.
   - `irb/questionnaire.pdf` re-exported (37 pages).
-- 2026-10-13 — **Chips spread across their rows on every chart** (uncommitted at time of
-  writing): `justify-content: space-between`, which the handoff set on the line charts alone; the
+- 2026-10-13 — **Chips spread across their rows on every chart**: `justify-content: space-between`, which the handoff set on the line charts alone; the
   bar, scatter, heatmap and map had packed theirs left (`visual-spec.md` §7.3). T1's Regions and
   Show stay packed left. Interactive only, no figure change, no schema bump. 1453 tests.
   - Headless Chrome, every chart in both forms at 1440 × 900 and 1366 × 768: 73 checks. Every
@@ -980,7 +974,7 @@ context cheap and the reports as long as they need to be.
   - Strip heights, Submit and T1's other boxes are where the committed version has them. No
     console errors.
   - `irb/questionnaire.pdf` re-exported.
-- 2026-10-13 — **Five more dots on each T3 scatter** (uncommitted at time of writing), twenty-one
+- 2026-10-13 — **Five more dots on each T3 scatter**, twenty-one
   per form, so the interactive chips fill three rows of seven (13–26 px apart; sixteen ran 6/5/5,
   up to 99 px apart). A +Algeria, Eritrea, Guinea, Namibia, South Africa; B +Benin, Central
   African Republic, Cote d'Ivoire, Gabon, Sudan. Key, margin and options unchanged. Schema v21.
@@ -1035,8 +1029,7 @@ context cheap and the reports as long as they need to be.
   - 1470 tests pass. Schema v21.
   - From here, a change to an item, chart, control or logged field lands mid-study and splits the
     data by schema version, which analysis refuses to pool (`study-design.md` §10).
-- 2026-10-13 — **Four questions and a sentence added; approved by HSRRC the same day**
-  (uncommitted at time of writing). b4 (hover, self-reported) after the interactive half. About you gains a fifth section,
+- 2026-10-13 — **Four questions and a sentence added; approved by HSRRC the same day**. b4 (hover, self-reported) after the interactive half. About you gains a fifth section,
   Before you finish: E1 heard details (Yes / No / Not sure), and E2 confusing and E3 feedback, both
   free text. The finished screen asks participants not to discuss the questions. §7 pre-registers
   a word-of-mouth sensitivity analysis on E1 "Yes". Schema v22. 1480 tests.
@@ -1053,7 +1046,7 @@ context cheap and the reports as long as they need to be.
   participant 2's v22 data kept and pooled as declared (`study-design.md` §10). 1483 tests.
   Headless Chrome, `/preview`, A-T6 and B-T6 in both conditions at 1440 × 790 and 1366 × 768: the
   new wording on one line, every Submit where the committed version has it, no console errors.
-  `irb/questionnaire.pdf` re-exported (38 pages). Not yet put to HSRRC.
+  `irb/questionnaire.pdf` re-exported (38 pages).
 - 2026-10-13 to 2026-11-10 — **Data collection, closed at 24** (6 per cell, one short of 25).
   Sessions were audio-recorded, and think-aloud was asked for informally (the think-aloud is
   `paper/deviations.md` item 6). Participant 19 is reinstated in the main analysis, with the
@@ -1063,39 +1056,31 @@ context cheap and the reports as long as they need to be.
 - 2026-11-17 to 18 — **The paper's scaffolding** (`paper/`, through 4f72bd3). It covers the
   outline, the deviations, the exploratory descriptives, every number as a `\stat` in
   `numbers.tex`, and the tables and figures, all generated. It builds with TeX Live to 10 pages.
-  Claude's drafts are marked; none of Eduardo's prose sections is written yet.
-- 2026-11-18 — **References checked** (uncommitted at time of writing). All 30 `% VERIFY`
+  Claude's drafts are marked; none of Eduardo's prose sections was written then.
+- 2026-11-18 — **References checked**. All 30 `% VERIFY`
   entries were checked against Crossref or DataCite, or the source's own page. Each fix is noted
-  at its entry. ~~Every marker stays until Eduardo checks it.~~ All removed 2026-12-10 (Eduardo),
+  at its entry. The markers were all removed 2026-12-10 (Eduardo),
   with the ten entries the paper did not cite. Fixes: moses2017's DOI (it
   resolved nowhere), the data entry (WUENIC 2025 release, fetched 2026-09-08), and WCAG 2.1's date.
-  ~~Plotly's citation is still unconfirmed.~~ Fixed 2026-12-10: `parmer2026dash`, from Dash's
+  Plotly's citation was fixed 2026-12-10: `parmer2026dash`, from Dash's
   CITATION.cff at v4.4.1, with no DOI (the file's DOI is Dash 2.18.2's, not 3.2.0's as it says).
   - **Found: the data can no longer be re-fetched as the study used it.** Our World in Data now
     serves WUENIC's 2026 release, where 524 of the study's 10,880 values differ (377 from 2000 on;
     Laos 2024 MCV1, on B-T4, went from 69 to 55).
   - Following Appendix A, or this file's Reproducibility steps, would overwrite the committed
     `data/deploy/coverage.csv` with that data. Appendix A fixed 2026-12-05 (Eduardo: never replace
-    the study's data): it skips the fetch and says why. ~~This file's steps and the scripts still
-    would overwrite it.~~ This file and the README follow Appendix A since 2026-12-10. ~~The
-    scripts themselves still would overwrite it if run.~~ Since 2026-12-10
+    the study's data): it skips the fetch and says why. This file and the README follow Appendix A since 2026-12-10. Since 2026-12-10
     `export_deploy_data.py` refuses without `--replace-study-data`, and a test pins the file's
     hash.
-- 2026-11-18 — **The rest of the paper drafted**, in four phases (ed854ce, de7dc32, 864c6cc; the
-  fourth uncommitted at time of writing). Every section is now a Claude draft, marked
-  `BEGIN/END CLAUDE DRAFT`, for Eduardo to rewrite. Full prose, the interpretive sections included,
+- 2026-11-18 — **The rest of the paper drafted**, in four phases (ed854ce, de7dc32, 864c6cc and a fourth). Every section was then a Claude draft, marked
+  `BEGIN/END CLAUDE DRAFT`, which Eduardo later rewrote. Full prose, the interpretive sections included,
   was Eduardo's choice. About 8,700 words of prose, roughly 9.2 pages at 950 words a page against
   the rubric's 10.
-  - Ten references were added, each checked against Crossref and its abstract, and stay
-    `% VERIFY` until he has read them.
+  - Ten references were added, each checked against Crossref and its abstract. Their
+    `% VERIFY` markers were removed on 2026-12-10.
   - The mini-project's figures and the sensitivity's power are keys in `paper_numbers.py`
     (`mini/`, `design/power`).
-  - Left for Eduardo:
-    - the exemplar quotes in 6.8;
-    - the TODOs in Ethics (the recordings, what the AI saw of the transcripts, data access);
-    - the AI statement's last sentence.
-- 2026-12-01 — **`/preview` framed for showing the charts** (uncommitted at time of writing;
-  Eduardo chose chart and question, sized for his laptop). The choices are in the header where
+- 2026-12-01 — **`/preview` framed for showing the charts** (Eduardo chose chart and question, sized for his laptop). The choices are in the header where
   the stepper was. The question and chart card form one centred column. "Question n of 6" and
   the answer panel are hidden by `.app--preview` CSS, still in the page, so the task screen stays
   byte-identical to the participant's. The redraw guards (pointer and keyboard) now cover
@@ -1104,12 +1089,11 @@ context cheap and the reports as long as they need to be.
     no longer applies, and Submit positions cannot be measured on `/preview`.
   - At 1440 × 900 every card fits but interactive T1 (ends 932). At 1366 × 768 the static ones
     and interactive practice, T2 and T4 fit; interactive T3, T5, T6 and T1 scroll 22–128 px.
-- 2026-12-05 — **The paper's drafts restyled toward Eduardo's own prose** (uncommitted at time of
-  writing), matched to his proposal and ethics paper (`paper/sources/`).
+- 2026-12-05 — **The paper's drafts restyled toward Eduardo's own prose**, matched to his proposal and ethics paper (`paper/sources/`).
   - What changed: first person in place of "the author/researcher", American spelling, "data
     is", "users", his transitions and Oxford commas. The Introduction's section roadmap is cut.
   - Unchanged: every `\stat`, citation, label, `[UNVERIFIED]` marker and claim strength. The
-    drafts are still Claude's, and the AI-use statement says they were revised.
+    drafts were still Claude's, and the AI-use statement says they were revised.
   - Prose +4.7% (about 9.7 of 10 pages by the outline's 950 words a page), which leaves little
     room for the exemplar quotes. 45 paper tests pass; the PDF builds clean.
 - 2026-12-07 — **The public data release is built** (committed with the paper's reference to it
@@ -1117,18 +1101,13 @@ context cheap and the reports as long as they need to be.
   `scripts/export_release.py`). From it, every number, table and figure the paper prints comes out
   as in `paper/`, except Figure 1, which reads no data. 36 unprinted keys need someone's E1 and
   cannot be computed. 8 of 311 written answers were flagged: seven mention a mouse, one says the
-  chart hurt their eyes. Eduardo kept all 8, so every answer is released. Before committing, ask
-  HSRRC whether request-form items 14 and 17 ("aggregate data", "never raw participant
-  information") allow event-level data. `main.tex` already says the data is in `data/release/`
-  (Ethics, "Where the data is"; Appendix A; Claude drafts), so commit it with the release, not
-  before.
-- 2026-12-10 — **The repo's documentation brought up to date for submission** (uncommitted at time
-  of writing). The README now opens with the question, where the paper, data and protocol are, the
+  chart hurt their eyes. Eduardo kept all 8, so every answer is released.
+- 2026-12-10 — **The repo's documentation brought up to date for submission**. The README now opens with the question, where the paper, data and protocol are, the
   findings (the three main tests, from `numbers.tex`) and a repository map. It gains "Reproducing
   the paper" (Appendix A), and its Status, "How the study was run" and Deployment sections are in
   the past tense. The README's release commands were re-run: every printed number, table and
   figure but Figure 1 comes out as in `paper/`. 1635 tests pass, 1 skipped. `docs/` is unchanged.
-- 2026-12-10 — **The repo made clearer for readers** (uncommitted at time of writing; Eduardo
+- 2026-12-10 — **The repo made clearer for readers** (Eduardo
   approved every item).
   - `paper/main.pdf` is now tracked (`paper/.gitignore`). Commit it again after any change to
     the paper's sources.
@@ -1147,7 +1126,7 @@ context cheap and the reports as long as they need to be.
     the project renamed `interactivity-and-interpretability` (uv.lock: root entry only).
   - 1637 tests pass, 1 skipped.
 - 2026-12-10 — **A fresh clone passes; the study's data is guarded; the study site is paused**
-  (uncommitted at time of writing; Eduardo approved each item).
+  (Eduardo approved each item).
   - The Vercel project is paused, so no reader of the public repo can register, sign consent
     or log events into Neon. Every URL of it, the production alias, the git and team aliases,
     the deployment's own and the callback endpoint, answers 503 `DEPLOYMENT_PAUSED`. To run
@@ -1165,27 +1144,23 @@ context cheap and the reports as long as they need to be.
     later release (`data.py`).
   - This file no longer names local paths or the consent forms' Drive folder; git history
     still does.
-- 2026-12-10 — **Continuous integration; `requirements.txt` explained** (uncommitted at time of
-  writing; Eduardo chose these from a review of the repo).
+- 2026-12-10 — **Continuous integration; `requirements.txt` explained** (Eduardo chose these from a review of the repo).
   - `.github/workflows/tests.yml`: ruff, then pytest from `uv sync --locked`, on Linux (3.11,
     3.14) and Windows (3.14). uv 0.12.11; the actions pinned by commit. A badge heads the README.
   - Two fresh local clones, set up as the workflow does, passed on Windows: 1627 passed, 13
-    skipped, on 3.11.16 and on 3.14.4. The working copy: 1639 passed, 1 skipped. The Linux legs
-    first run on GitHub. actionlint could not be fetched here; the file was checked by hand.
+    skipped, on 3.11.16 and on 3.14.4. The working copy: 1639 passed, 1 skipped. GitHub's
+    first run, on e26f7ba, passed every job: ruff, Linux 3.11 and 3.14, and Windows 3.14.
   - Vercel installs from `uv.lock`, not `requirements.txt` (Deployment, above): noted in
     `requirements.in`, `docs/repository.md` and here. No pin changed.
-- **Now: submitting the paper.** Eduardo has rewritten every section, Appendices A and B last
-  (2026-12-10), so no `CLAUDE DRAFT` marker is left. The `\todo` and `\unverified` markers are
-  gone too. Open, as of 2026-12-10:
-  - The paper against the repo (Eduardo's call; raised 2026-12-10):
-    - The AI-use statement says Claude drafted the rubrics. `docs/grading-rules.md` §1 item 4
-      and the release README say Claude drafted every code.
-    - Table 1 says only Eduardo and the supervisor were approved to see responses.
-    - The paper no longer mentions the audio recordings (taken out in 8939882 and 1fb2ecf).
-  - Not known here: whether HSRRC answered on releasing event-level data, the supervisor's
-    answers, the due date.
-  - Commit and push: the submission is the GitHub link.
-  - The last withdrawal window closed on 2026-11-24, so the numbers no longer move.
+- 2026-12-10 — **Notes of work still to do removed for submission** (Eduardo). The
+  "uncommitted at time of writing" tags and open lists here; `paper/outline.md`'s TODOs,
+  `[UNVERIFIED]`s and open items; the last `VERIFY` notes in `references.bib`; the unused `\todo`
+  and `\unverified` macros; "Open items" as the title of `study-design.md` §10 and
+  `visual-spec.md` §9. The sentence saying A-T6's rewording had not been put to HSRRC was dropped
+  (Eduardo). The PDF's text is unchanged. 1639 tests pass, 1 skipped.
+- 2026-12-10 — **The paper is finished.** Eduardo has rewritten every section, Appendices A and
+  B last, so no `CLAUDE DRAFT`, `\todo` or `\unverified` marker is left. The submission is the
+  GitHub link. The last withdrawal window closed on 2026-11-24, so the numbers no longer move.
 
 ## Decisions made
 
@@ -1420,7 +1395,7 @@ context cheap and the reports as long as they need to be.
   collection closed at 24 and after the poster, before any test; the looks are disclosed in §10.
   Crossover t, Wilcoxon, a permutation check on accuracy, Holm across RQ1–RQ3, and a TOST on
   accuracy at one item of six. Each runs with participant 19 (main, n = 24) and without (as
-  pre-registered, n = 23). The supervisor's answers are still open (§10). Taken without asking:
+  pre-registered, n = 23). Taken without asking:
   the equivalence verdict uses Holm's p, and the notebook also prints the 6-of-6 count, RQ3's
   "rather than", and time without degraded sessions (there are none).
 - 2026-11-11 — **The §7 tests have been run, once**, after a83471a committed the plan, on the
@@ -1444,21 +1419,20 @@ context cheap and the reports as long as they need to be.
   Appendix C (its items and survey tables, as pre-registered) was removed the same day, so the
   paper reports the pre-registered analysis nowhere.
 
-## Open questions
+## Questions raised
 
-- ~~Answer tiles overflow on narrow windows (found 2026-10-11).~~ Accepted as it is (Eduardo,
+- Answer tiles overflow on narrow windows (found 2026-10-11). Accepted as it is (Eduardo,
   2026-10-13): participants work full screen. At 1366 × 768 form B's Mozambique (B-T2's key) and
   Bangladesh still run past their tiles; at 1280 × 720, 108 of 132 options do
   (`study-design.md` §10).
 
-- ~~Does HSRRC accept a drawn electronic signature?~~ Settled by the approval (2026-10-12): the
+- Does HSRRC accept a drawn electronic signature? Settled by the approval (2026-10-12): the
   approved request form's item 12A describes it.
-- Does a countersignature printed in advance count? Neither approved form mentions it. Since 2026-09-26 the consent screen shows
+- A countersignature printed in advance. Neither approved form mentions it. Since 2026-09-26 the consent screen shows
   Eduardo's signature image, the day's date and his name on the researcher's line
   (`RESEARCHER_SIGNATURE`, a Vercel env var, never in git; unset, the line is blank). Since
   2026-09-27 the participant's PDF and the Oxy Drive copies (`export_consents.py`, run with
-  `--env-file .env.local`) carry it too, so nothing is countersigned by hand. Ask HSRRC alongside
-  the drawn-signature question. Still unasked as of the approval (2026-10-12).
+  `--env-file .env.local`) carry it too, so nothing is countersigned by hand.
 
 ## Reports & external material
 

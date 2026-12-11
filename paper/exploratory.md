@@ -9,8 +9,9 @@ called significant. Only the three Holm-family tests in `significance.txt` can
 **Decided 2026-11-17, before any item was computed:** item 8 computes nothing (Eduardo). Eduardo
 left 3b, 7b and item 4's thresholds to Claude, which kept all three as first proposed.
 
-Commit this file before the script runs. The commit date is the record that these definitions,
-thresholds included, came before their numbers, as `docs/grading-rules.md`'s did for grading.
+This file was committed (c502ff4) before the script was (b10815f). The commit date is the record
+that these definitions, thresholds included, came before their numbers, as
+`docs/grading-rules.md`'s did for grading.
 This file is meant for the public repository, so it names no participant.
 
 ## Seen before this list was written
@@ -20,9 +21,9 @@ This file is meant for the public repository, so it names no participant.
   include Paas and a7 by condition, the c1 and c2 counts, T1's parts score and which controls
   were found.
 - The poster's averages (2026-11-10 to 11).
-- The qualitative first pass in `data/study_logs/qual/` (2026-11-16), not yet spot-checked.
+- The qualitative first pass in `data/study_logs/qual/` (2026-11-16), not spot-checked at the time.
 
-No participant-level table in items 2 to 7 has been computed yet.
+No participant-level table in items 2 to 7 had been computed.
 
 ## Rules for every item
 
